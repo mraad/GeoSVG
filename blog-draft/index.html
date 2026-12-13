@@ -1,0 +1,202 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What a map can hide in 42 seconds | GeoSVG</title><style>body{margin:3rem auto;max-width:800px;padding:0 5%;font:19px/1.65 Georgia,serif;color:#172b38;background:#fcfbf8}h1,h2,table{font-family:system-ui,sans-serif}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;line-height:1.12}h2{margin-top:2em;line-height:1.25;font-size:1.45em}img{display:block;max-width:100%;height:auto;margin:1.6rem auto}a{color:#006864}table{border-collapse:collapse;font-size:.82em}td,th{padding:.6em;border-bottom:1px solid #ccd8dc}th{background:#e6f1ef}</style><main>
+<h1 id="what-a-map-can-hide-in-42-seconds">What a map can hide in 42
+seconds</h1>
+<img src="images/projects.png" width="800" alt="Four GeoSVG maps show crash locations in Ohio, wells in the North Sea region, pipe risk in Naperville and overlapping leases in ERGIS.">
+
+<p>I had a chart that seemed to tell a great story. Reported oil volume
+went from 46,672 in 2023 to 608,847 in 2025. I could have drawn three
+bars, added music and called it a day.</p>
+<p>Then I counted the wells.</p>
+<p>Three wells had a reported oil value in 2023. Eight had one in 2025.
+When I kept the same three wells in the chart, the bars went down.</p>
+<img src="images/ergis.png" width="640" alt="The left chart shows totals for all reporting wells. The right chart shows lower totals each year for the same three wells.">
+
+<p>That frame comes from the last of four short films I made about
+geographic data. It also explains why I made them. I wanted a map that
+could show the viewer how to check a conclusion.</p>
+<h2 id="what-i-did-in-half-an-hour-of-brainstorming">What I did in half
+an hour of brainstorming</h2>
+<p>I started with four datasets, a copy of <a
+href="https://github.com/QwenLM/Qwen-SVG">Qwen-SVG</a> and no clear plan
+for a demo. I spent about half an hour brainstorming with GPT Astra 6.3.
+We settled on a question for each dataset and a short sequence of scenes
+to answer it.</p>
+<p>I found GPT Astra 6.3 impressive. What caught my attention was how
+polished the story-map narrative became once we gave each scene a
+specific job. In one scene, the viewer sees a pattern. In the next, a
+change to the map tests the first impression.</p>
+<p>I built <a href="https://github.com/mraad/GeoSVG">GeoSVG</a> from
+that idea. The fork contains four interactive story maps and five films.
+The extra film is the first version of the Ohio map. I kept it because
+it shows how the experiment changed.</p>
+<h2 id="ohio--what-does-a-crash-count-measure">Ohio | What does a crash
+count measure?</h2>
+<img src="images/ohio.png" width="640" alt="Adams County road map and a chart of the seven flagged roads. State Route 41 has 20 severe crashes over five years.">
+
+<p>I started with 2,483 crash records from Adams County, Ohio. I drew
+the road network first. Then I added the crashes one year at a time,
+from 2020 through 2024.</p>
+<p>The total fell from 561 in 2020 to 418 in 2024. Over the same period,
+the annual count of fatal or suspected serious-injury crashes rose from
+28 to 36.</p>
+<p>The next scene hides the other crashes. Seven highlighted road
+records account for 78 of the 146 severe crashes. State Route 41 has the
+highest count in that group.</p>
+<p>The first caption draft put all 20 severe crashes on State Route 41
+in 2024. The road table gave a five-year total. I corrected the caption
+before I rendered the film.</p>
+<p>That error changed my review process. I now check the time period
+attached to each number. I also check what the number counts. One crash
+can injure several people.</p>
+<h2 id="north-sea--where-did-the-dutch-wells-go">North Sea | Where did
+the Dutch wells go?</h2>
+<img src="images/northsea.png" width="640" alt="Map of the North Sea region with discovery boundaries, gas pipelines and the location of Sleipner Øst.">
+
+<p>The North Sea database contains 9,299 well records. A timeline needs
+an entry date, and only 7,333 records have one.</p>
+<p>The missing dates had a geographic pattern. All 1,910 Dutch records
+lacked an entry date. If I had stopped the film at the last year, the
+viewer could have mistaken a gap in the records for a gap in
+drilling.</p>
+<p>I gave the 1,966 undated wells a separate scene. They appear in a
+second color. I also kept the 73 pipelines out of the historical
+sequence because the records did not tell me when construction took
+place.</p>
+<h2
+id="naperville--what-did-the-team-know-on-the-survey-date">Naperville |
+What did the team know on the survey date?</h2>
+<img src="images/naperville.png" width="640" alt="Nine pipe segments reach a 100 metre circle around the flagged leak logger. The nearest Extreme segment is outside the circle.">
+
+<p>On 17 June 2025, one of seven leak loggers in a Naperville
+demonstration dataset recorded “Leak Present.” The survey had no
+matching area polygon. I used the logger points to show where the
+readings came from.</p>
+<p>I chose a 100 metre search radius around the flagged logger. Nine
+pipe segments entered that circle. None had a High or Extreme risk
+rating.</p>
+<p>I then checked break reports within 250 metres. Five reports looked
+relevant on the map. All five were from July 2026.</p>
+<p>The team could not have seen those reports in June 2025. The last
+scene shows the report dates next to the points. The map leaves the
+source of the leak open.</p>
+<h2 id="ergis--how-often-did-i-count-the-same-well">ERGIS | How often
+did I count the same well?</h2>
+<p>The lease data gave me two ways to get a convincing answer wrong.</p>
+<p>First, I used a 90-day window in a workshop scenario with simulated
+expiration dates. I selected competitor leases in eastern Montana and
+western North Dakota. Seventeen lease IDs fell within 5 kilometres of
+company land.</p>
+<p>Those 17 IDs linked to eight wells. One well appeared on 11 lease
+records. If I had joined production directly to those records and summed
+the rows, I would have counted that well’s production 11 times.</p>
+<p>I selected each unique well identifier once. Then I grouped
+production by well and year.</p>
+<p>The second problem was the changing set of wells. This is the
+comparison from the opening frame.</p>
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th style="text-align: right;">Wells reporting oil</th>
+<th style="text-align: right;">Total for all reporting wells</th>
+<th style="text-align: right;">Total for the same three wells</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2023</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">46,672</td>
+<td style="text-align: right;">46,672</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">307,994</td>
+<td style="text-align: right;">38,376</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">608,847</td>
+<td style="text-align: right;">32,781</td>
+</tr>
+</tbody>
+</table>
+<p>The source does not specify the volume units. The 2025 values may
+cover only part of the year. I can show how the calculation changes. I
+cannot use these figures to establish a full-year production trend.</p>
+<h2 id="how-i-built-the-films">How I built the films</h2>
+<p>Qwen-SVG gave me the idea of using code to describe a scene. I did
+not have its model weights. I used two Qwen3 models on a remote GPU
+machine.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Tool</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query the geographic records</td>
+<td>DuckDB Spatial</td>
+<td>Counts, distances and links between records</td>
+</tr>
+<tr>
+<td>Prepare the map</td>
+<td>Python</td>
+<td>Points, lines and polygons in display coordinates</td>
+</tr>
+<tr>
+<td>Draft the first Ohio captions</td>
+<td>Qwen3-4B-Instruct-2507</td>
+<td>Text for review</td>
+</tr>
+<tr>
+<td>Plan the scored films</td>
+<td>Qwen3-Coder-30B-A3B-Instruct</td>
+<td>Scene durations, colors, captions and chords</td>
+</tr>
+<tr>
+<td>Draw each scene</td>
+<td>SVG and JavaScript</td>
+<td>An interactive map with charts and labels</td>
+</tr>
+<tr>
+<td>Generate the music</td>
+<td>NumPy</td>
+<td>A stereo score</td>
+</tr>
+<tr>
+<td>Record the film</td>
+<td>Playwright and FFmpeg</td>
+<td>An MP4 file at 20 frames per second</td>
+</tr>
+</tbody>
+</table>
+<p>SVG stands for Scalable Vector Graphics. In my maps, a road is a
+path. A logger is a circle. A chart label is text. JavaScript changes
+these elements as the film plays.</p>
+<p>The audio player supplies the clock. When I move to a different point
+in the music, the player redraws the map for that time. Each HTML file
+contains the map, the code and the audio. It works offline.</p>
+<p>I gave the larger model more control over the presentation. I also
+changed the script, the timing and the sound. The two Ohio films show
+what I changed. They cannot tell me how much of the difference came from
+model size alone.</p>
+<h2 id="try-the-experiment">Try the experiment</h2>
+<ol type="1">
+<li>Open the <a href="https://github.com/mraad/GeoSVG">GeoSVG
+fork</a>.</li>
+<li>Select the ERGIS HTML file.</li>
+<li>Select <strong>Download raw file</strong>.</li>
+<li>Open the saved file in a browser.</li>
+<li>Select <strong>Oil volumes</strong>.</li>
+<li>Expand the table below the player.</li>
+</ol>
+<p>Count the filled cells for 2023. Then count them for 2025.</p>
+<p>That is the part of the project I want to keep. A viewer can pause a
+polished story, inspect the numbers and ask a better question.</p>
+</main></html>
