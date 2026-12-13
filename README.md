@@ -1,5 +1,9 @@
 # GeoSVG | Four maps that tell a story
 
+**[Watch all five films and explore the interactive maps](https://mraad.github.io/GeoSVG/)**
+
+[Ohio](https://mraad.github.io/GeoSVG/#ohio) · [North Sea](https://mraad.github.io/GeoSVG/#northsea) · [Naperville](https://mraad.github.io/GeoSVG/#naperville) · [ERGIS](https://mraad.github.io/GeoSVG/#ergis) · [Ohio original](https://mraad.github.io/GeoSVG/#original)
+
 I spent half an hour brainstorming with GPT Astra 6.3. I started with four geographic datasets and one question. Could a map explain a finding in less than a minute?
 
 I found GPT Astra 6.3 impressive. The most useful result was the polished story-map narrative. Each film starts with a question, shows the evidence on a map and ends with a limit on what the data can tell us.
@@ -12,7 +16,7 @@ I built this fork of [Qwen-SVG](https://github.com/QwenLM/Qwen-SVG) to test that
 - [LinkedIn post](blog-draft/LinkedIn.md) · [Project research log](BLOG-QUESTIONS.md) · [Project checklist](TODO.md)
 - [Qwen-SVG technical guide](docs/index.html) · [GeoSVG build notes](BUILD.md)
 
-## View a map
+## View a map offline
 
 1. Select an HTML file from the table.
 2. Select **Download raw file** on GitHub.

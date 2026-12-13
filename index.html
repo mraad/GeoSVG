@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoSVG | Four maps that tell a story</title>
+<meta property="og:image" content="https://mraad.github.io/GeoSVG/images/projects.png">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5vw 3rem;max-width:1400px;background:#f6f5ef;color:#102d34;font:17px/1.5 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header,footer{padding:1.1rem 0;border-bottom:1px solid #a1b3af}
+header strong{font-size:1.4rem;letter-spacing:-.06em}
+a{color:#00665e;text-underline-offset:4px}
+a:hover{color:#a33f14}
+h1{font:normal clamp(2.45rem,5vw,5rem)/1.05 Georgia,serif;letter-spacing:-.045em;margin:2.4rem 0 .7rem}
+p{margin:0 0 2rem}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:2.6rem 2rem}
+article{scroll-margin-top:1rem;border-top:2px solid #173c42;padding-top:.7rem}
+h2{font-size:1.4rem;margin:0}
+small{font:600 .88rem monospace;color:#396263}
+video{display:block;width:100%;aspect-ratio:16/9;background:#102d34;border-radius:6px;margin:.75rem 0}
+article a{display:inline-block;padding:.55rem 0;font-weight:600}
+footer{border-top:1px solid #a1b3af;margin-top:2rem}
+</style>
+</head>
+<body>
+<header><strong>GeoSVG</strong><a href="https://github.com/mraad/GeoSVG">View on GitHub ↗</a></header>
+<main>
+<h1>Four maps that tell a story</h1>
+<p>Play a short film with music, or open the interactive map to explore each chapter.</p>
+<section aria-label="Map stories">
+<article id="ohio">
+<div class="row"><h2>Ohio</h2><small>34 s · Music</small></div>
+Where did severe crashes occur?
+<video controls playsinline preload="none" aria-label="Ohio film" poster="images/ohio.png" src="ohio/v2/adams.mp4"></video>
+<a href="ohio/v2/adams.html">Open interactive map →</a>
+</article>
+<article id="northsea">
+<div class="row"><h2>North Sea</h2><small>38 s · Music</small></div>
+Which wells disappear from a timeline?
+<video controls playsinline preload="none" aria-label="North Sea film" poster="images/northsea.png" src="northsea/northsea.mp4"></video>
+<a href="northsea/northsea.html">Open interactive map →</a>
+</article>
+<article id="naperville">
+<div class="row"><h2>Naperville</h2><small>38 s · Music</small></div>
+What did the survey team know that day?
+<video controls playsinline preload="none" aria-label="Naperville film" poster="images/naperville.png" src="naperville/naperville.mp4"></video>
+<a href="naperville/naperville.html">Open interactive map →</a>
+</article>
+<article id="ergis">
+<div class="row"><h2>ERGIS</h2><small>42 s · Music</small></div>
+Did the same wells report oil each year?
+<video controls playsinline preload="none" aria-label="ERGIS film" poster="images/ergis.png" src="ergis/ergis.mp4"></video>
+<a href="ergis/ergis.html">Open interactive map →</a>
+</article>
+<article id="original">
+<div class="row"><h2>Ohio · Original</h2><small>28 s · Silent</small></div>
+Compare the first cut with the scored version.
+<video controls playsinline preload="none" aria-label="Ohio · Original film" poster="images/ohio.png" src="ohio/adams.mp4"></video>
+<a href="#ohio">Back to the scored film →</a>
+</article>
+</section>
+</main>
+<footer><a href="https://thunderheadxpler.blogspot.com/2026/12/what-map-can-hide-in-42-seconds.html">Read the story behind the maps ↗</a><a href="#">Back to top ↑</a></footer>
+<script>
+const films = document.querySelectorAll('video');
+for (const film of films) {
+  film.addEventListener('play', () => {
+    for (const other of films) if (other !== film) other.pause();
+  });
+}
+</script>
+</body>
+</html>
