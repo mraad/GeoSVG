@@ -1,0 +1,43 @@
+{
+  "palette": {
+    "background": "#0a0a0a",
+    "road": "#2d2d2d",
+    "serious": "#ff6b35",
+    "fatal": "#d90429",
+    "route": "#4cc9f0"
+  },
+  "shots": [
+    {
+      "seconds": 8,
+      "headline": "CRASHES BY YEAR",
+      "caption": "561, 539, 466, 499, 418 crashes reported",
+      "chord": [36, 42, 50, 64],
+      "move": "hold",
+      "chart": "bars"
+    },
+    {
+      "seconds": 10,
+      "headline": "SEVERE CRASHES",
+      "caption": "28, 30, 24, 28, 36 crashes over five years",
+      "chord": [38, 45, 53, 64],
+      "move": "push",
+      "chart": "line"
+    },
+    {
+      "seconds": 7,
+      "headline": "HIGH RISK ROADS",
+      "caption": "Seven routes account for 78 of 146 severe crashes",
+      "chord": [40, 47, 55, 67],
+      "move": "pull",
+      "chart": "ranked bars"
+    },
+    {
+      "seconds": 9,
+      "headline": "ROUTE 41 LEADS",
+      "caption": "State Route 41 has 20 severe crashes across five years",
+      "chord": [42, 49, 57, 70],
+      "move": "hold",
+      "chart": "number"
+    }
+  ]
+}

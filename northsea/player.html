@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Sea and beyond · A well atlas</title>
+<style>
+body{margin:0;background:#061329;color:#fff;font:16px Arial,sans-serif}
+main{max-width:1280px;margin:auto}svg{display:block;width:100%;fill:#f4f7ff}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px}
+button{background:#152b49;color:white;border:none;border-radius:6px;padding:12px;cursor:pointer;font:inherit}
+button[aria-current=true]{color:#4ecdc4}audio{flex:1;min-width:240px}
+.kicker{font-size:16px;letter-spacing:3px;font-weight:700;fill:#91bbc9}
+.small{font-size:18px;fill:#bdcede}
+.big{font-size:70px;font-weight:bold}
+</style>
+<main>
+<svg viewBox="0 0 1280 720" role="img" aria-label="North Sea and surrounding region. 7,333 dated and 1,966 undated wells. The map shows 1,684 discoveries and 73 pipelines. Well 15/9-20 S lies within Sleipner Øst near two gas pipelines.">
+<defs><clipPath id="edge"><rect width="675" height="720"/></clipPath></defs>
+<g clip-path="url(#edge)">
+<rect id="water" width="675" height="720"/>
+<g id="region">
+<g transform="translate(394 -292.5) scale(.225)">
+<path id="land" stroke="#9badbc" stroke-width="2" fill-rule="evenodd"/>
+<g id="wells" fill="none" stroke-linecap="round" stroke-width="12"/>
+<path id="unknown" fill="none" stroke-linecap="round" stroke-width="13"/>
+<path id="fields" stroke-width="4" fill-rule="evenodd"/>
+<path id="other" fill="none" stroke="#bdcede" stroke-width="5"/>
+<path id="gas" fill="none" stroke-width="7"/>
+</g>
+<g font-size="15" fill="#eef6ff" letter-spacing="2">
+<text x="210" y="580">UK</text><text x="386" y="395">NO</text><text x="404" y="531">DK</text>
+<text x="473" y="345">SWEDEN</text><text x="431" y="629">GERMANY</text>
+<text x="209" y="288" fill="#98b5df" font-style="italic">Norwegian Sea</text>
+</g>
+<g id="locator" fill="none" stroke="white"><circle cx="300.4" cy="459.5" r="14" stroke-width="2"/>
+<path d="M286 460L155 417H45"/><text x="45" y="406" fill="white" stroke="none" font-size="18">Sleipner Øst</text></g>
+</g>
+<g id="detail">
+<g id="zoom">
+<path id="field" fill-opacity=".23" stroke-width=".046" fill-rule="evenodd"/>
+<g id="lines" stroke-width=".065" fill="none"><path id="pipe0"/><path id="pipe1"/></g>
+</g>
+<g font-size="16" font-weight="bold" text-anchor="middle">
+<circle cx="337" cy="572" r="17" fill="#061329" stroke="white"/><text x="337" y="578">01</text>
+<circle cx="499" cy="575" r="17" fill="#061329" stroke="white"/><text x="499" y="581">02</text>
+</g>
+<circle cx="267" cy="345" r="6" fill="white"/>
+<circle id="pulse" cx="267" cy="345" fill="none" stroke="white"/>
+<path d="M261 339L163 242H44" stroke="white" fill="none"/>
+<text x="44" y="229" font-size="21" font-weight="bold">15/9-20 S</text>
+<text x="41" y="78" class="kicker">SLEIPNER ØST   /   DETAIL</text>
+<text x="44" y="658" class="small">58.3666° N   ·   1.9073° E</text>
+</g>
+<rect x="24" y="17" rx="5" width="285" height="38" fill="#061329" opacity=".87"/>
+<text x="40" y="42" font-size="15" letter-spacing="2">NORTH SEA AND BEYOND</text>
+</g>
+<text x="724" y="66" class="kicker">ENERGY ATLAS    /    NORTH SEA</text>
+<text id="chapter" x="1225" y="66" text-anchor="end" class="kicker"/>
+<g id="panel">
+<text id="heading" x="721" y="147" font-size="48" font-weight="bold"/>
+<text id="caption" x="724" y="193" font-size="24" fill="#c5d9e8"/>
+<g id="s0">
+<text id="total" x="720" y="299" class="big"/>
+<text id="period" x="723" y="341" font-size="21"/>
+<g id="bars"/>
+<text x="723" y="594" font-size="22">1,999 wells entered the record in the 1980s.</text>
+<text x="723" y="631" class="small">Only dated records appear here. Data ends in 2024.</text>
+</g>
+<g id="s1">
+<text x="720" y="304" class="big" id="missing">1,966</text>
+<text x="723" y="345" font-size="23">undated wells out of 9,299</text>
+<rect x="723" y="399" height="19" width="485" id="knownBar"/>
+<rect x="1105.46" y="399" height="19" width="102.54" id="unknownBar"/>
+<text x="723" y="457" font-size="19">7,333 dated</text>
+<text x="1209" y="457" font-size="19" text-anchor="end">1,966 undated</text>
+<text x="723" y="546" font-size="22">All 1,910 Dutch records lack an entry date.</text>
+<text x="723" y="585" class="small">Another 56 are Norwegian. These wells stay</text>
+<text x="723" y="614" class="small">outside the timeline.</text>
+</g>
+<g id="s2">
+<text x="722" y="312" class="big" id="nFields">1,684</text>
+<text x="723" y="352" font-size="23">discovery polygons</text>
+<text x="723" y="446" font-size="26" id="nGas">52    Gas pipelines</text>
+<text x="723" y="497" font-size="26" fill="#bdcede">21    Other pipelines</text>
+<text x="723" y="584" class="small">The map shows the full inventory. Construction</text>
+<text x="723" y="613" class="small">dates are unavailable in these records.</text>
+</g>
+<g id="s3">
+<text x="723" y="277" class="kicker">WELL   /   15/9-20 S</text>
+<text x="723" y="320" font-size="24">Entry date    16 February 1994</text>
+<text x="723" y="368" id="boundary" font-size="22">Inside the Sleipner Øst discovery</text>
+<text x="723" y="447" class="kicker">NEARBY GAS LINES FROM SLEIPNER R</text>
+<g id="destinations" font-size="25"><text x="723" y="493">01    To Zeepipe-SCP</text><text x="723" y="535">02    To Draupner S</text></g>
+<text x="723" y="614" class="small">Proximity alone does not establish a connection.</text>
+</g></g>
+<text x="723" y="685" font-size="15" fill="#95aec4">NorthSea.ddb    /    Land outlines by Natural Earth</text>
+<rect id="progress" y="716" height="4"/>
+</svg>
+<nav><audio controls preload="auto" src="data:audio/mpeg;base64,{{audio}}"></audio>
+<button>01   Timeline</button><button>02   Missing dates</button><button>03   Pipelines</button><button>04   Sleipner Øst</button></nav>
+</main>
+<script>
+const data={{data}}, {shots,palette:p,years}=data
+const el=id=>document.getElementById(id), player=document.querySelector('audio'), buttons=[...document.querySelectorAll('button')]
+const starts=[0], clamp=v=>Math.max(0,Math.min(1,v))
+for(const s of shots)starts.push(starts.at(-1)+s.seconds)
+const total=starts.at(-1)
+for(const [key,ids] of Object.entries({sea:'water',land:'land',dated:'total knownBar',undated:'missing unknownBar progress',field:'fields field nFields boundary',gas:'nGas destinations'}))
+  for(const id of ids.split(' '))el(id).setAttribute('fill',p[key])
+for(const id of ['land','fields','gas','other'])el(id).setAttribute('d',data[id])
+for(const id of ['fields','field'])el(id).setAttribute('stroke',p.field)
+for(const id of ['gas','lines'])el(id).setAttribute('stroke',p.gas)
+el('field').setAttribute('d',data.sleipner)
+data.nearby.forEach((path,i)=>el('pipe'+i).setAttribute('d',path))
+el('zoom').setAttribute('transform','translate(267 345) scale(51) translate('+data.focus.map(v=>-v).join(' ')+')')
+function points(list){return list.map(([x,y])=>'M'+x+' '+y+'h.01').join('')}
+el('unknown').setAttribute('d',points(years.unknown))
+el('unknown').setAttribute('stroke',p.undated)
+el('wells').setAttribute('stroke',p.dated)
+function add(parent,tag,attrs){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  el(parent).append(node)
+  return node
+}
+const entries=[],bars=[]
+for(let y=1935;y<=2024;y++){
+  const pts=years[y]||[]
+  entries.push({y,count:pts.length,path:add('wells','path',{d:points(pts)})})
+}
+for(let k=0;k<10;k++){
+  const x=724+k*49
+  bars.push(add('bars','rect',{x,width:37,fill:p.dated}))
+  add('bars','text',{x,y:535,'font-size':14}).textContent=1930+k*10
+}
+let current=-1,frame
+function draw(t){
+  const i=starts.slice(1,4).filter(x=>t>=x).length
+  const u=t-starts[i],q=u/shots[i].seconds
+  if(current!==i){
+    current=i
+    buttons.forEach((b,j)=>{
+      b.setAttribute('aria-current',i===j)
+      el('s'+j).style.display=i===j?'inline':'none'
+    })
+    el('chapter').textContent='0'+(i+1)+' / 04'
+    el('heading').textContent=shots[i].headline
+    el('caption').textContent=shots[i].caption
+    el('region').style.display=i===3?'none':'inline'
+    el('detail').style.display=i===3?'inline':'none'
+  }
+  el('panel').style.opacity=i?clamp(u*3):1
+  const year=Math.min(2024,1935+Math.floor(q*115))
+  if(i<=1){
+    let count=0
+    const sums=Array(10).fill(0)
+    for(const e of entries){
+      const show=i===1||e.y<=year
+      e.path.style.display=show?'inline':'none'
+      if(show){count+=e.count;sums[Math.floor((e.y-1930)/10)]+=e.count}
+    }
+    el('total').textContent=count.toLocaleString('en-US')
+    el('period').textContent='Well entries through '+year
+    bars.forEach((bar,j)=>{
+      const h=sums[j]*.068
+      bar.setAttribute('height',h)
+      bar.setAttribute('y',505-h)
+    })
+  }
+  el('wells').style.opacity=i===0?.9:i===1?.52:0
+  el('unknown').style.opacity=i===1?clamp(u):0
+  el('fields').style.opacity=i===2?clamp(u):0
+  for(const id of ['gas','other'])el(id).style.opacity=i===2?clamp((u-1)*.7):0
+  el('locator').style.opacity=i===2?clamp(u-6):0
+  el('pulse').setAttribute('r',10+16*(u%2)/2)
+  el('pulse').style.opacity=1-(u%2)/2
+  el('progress').setAttribute('width',1280*t/total)
+}
+function update(){
+  draw(player.currentTime)
+  if(!player.paused)frame=requestAnimationFrame(update)
+}
+player.onplay=update
+player.onpause=()=>{cancelAnimationFrame(frame);draw(player.currentTime)}
+player.onseeked=()=>draw(player.currentTime)
+buttons.forEach((b,i)=>b.onclick=()=>{player.currentTime=starts[i]+(player.paused?shots[i].seconds*.85:0)})
+draw(0)
+</script>
+</html>

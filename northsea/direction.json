@@ -1,0 +1,56 @@
+{
+  "palette": {
+    "sea": "#0a1a3f",
+    "land": "#5a6b7d",
+    "dated": "#ff6b35",
+    "undated": "#4ecdc4",
+    "field": "#ffd93d",
+    "gas": "#ff9e6d"
+  },
+  "shots": [
+    {
+      "seconds": 10,
+      "headline": "A wave of drilling",
+      "caption": "The 1980s had the most well entries.",
+      "chord": [
+        36,
+        43,
+        51,
+        60
+      ]
+    },
+    {
+      "seconds": 9,
+      "headline": "The missing dates",
+      "caption": "One in five wells has no entry date.",
+      "chord": [
+        39,
+        46,
+        54,
+        63
+      ]
+    },
+    {
+      "seconds": 11,
+      "headline": "A regional snapshot",
+      "caption": "52 of the 73 pipelines carry gas.",
+      "chord": [
+        42,
+        49,
+        57,
+        66
+      ]
+    },
+    {
+      "seconds": 8,
+      "headline": "Inside Sleipner Øst",
+      "caption": "One well lies near two gas pipelines.",
+      "chord": [
+        45,
+        52,
+        60,
+        69
+      ]
+    }
+  ]
+}

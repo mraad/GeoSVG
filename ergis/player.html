@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERGIS · Lease expirations</title>
+<style>
+body{margin:0;background:#111b23;color:#fff;font:16px Arial,sans-serif}
+main{max-width:1280px;margin:auto}svg{display:block;width:100%;fill:#f4f7ff}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px}
+button{background:#152b49;color:white;border:none;border-radius:6px;padding:12px;cursor:pointer;font:inherit}
+button[aria-current=true]{color:#4ecdc4}audio{flex:1;min-width:240px}
+.kicker{font-size:16px;letter-spacing:3px;font-weight:700;fill:#91bbc9}
+.small{font-size:18px;fill:#bdcede}
+.big{font-size:70px;font-weight:bold}
+details{margin:12px 20px 40px;overflow:auto}summary{cursor:pointer;color:#5be0bc;padding:12px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #354857;white-space:nowrap}
+th{color:#b8d0df}tr:hover{background:#263848}
+</style>
+<main>
+<svg viewBox="0 0 1280 720" role="img" aria-label="Eastern Montana and western North Dakota. Simulated expirations from December 14, 2026 through March 13, 2027. Of 61 competitor lease IDs, 17 fall within five kilometres of company land. They link to eight wells. Three have oil values in every year.">
+<defs><clipPath id="frame"><rect x="30" y="82" width="636" height="539" rx="8"/></clipPath></defs>
+<rect id="bg" width="1280" height="720"/>
+<text x="40" y="52" class="kicker">ERGIS    /    LEASE ATLAS</text>
+<text x="662" y="52" text-anchor="end" fill="#ffbf59" font-size="17">SIMULATED EXPIRATIONS</text>
+<g id="maps">
+<g clip-path="url(#frame)">
+<rect x="30" y="82" width="636" height="539" fill="#1a2834"/>
+<g id="grid"></g><g id="land"></g><g id="markers"></g><g id="pins"></g>
+</g>
+<g id="legend" font-size="17"></g>
+</g>
+<g id="links"></g><g id="annual"></g>
+<path d="M696 36V684" stroke="#374959"/>
+<text x="740" y="52" class="kicker">MONTANA   /   NORTH DAKOTA</text>
+<text id="chapter" x="1234" y="52" class="kicker" text-anchor="end"/>
+<g id="panel">
+<text x="737" y="139" id="headline" font-size="44" font-weight="bold"/>
+<text x="740" y="183" id="caption" font-size="22" fill="#c3d3e0"/>
+<g id="s0">
+<text x="735" y="291" class="big" id="count"></text>
+<text x="740" y="332" font-size="24">competitor lease IDs expiring</text>
+<g id="months"></g>
+<text x="740" y="580" font-size="21">61 IDs share 25 distinct mapped shapes.</text>
+<text x="740" y="619" class="small">Only part of December and March is included.</text>
+</g>
+<g id="s1">
+<text x="735" y="293" class="big" fill="#ff6b6b">17</text>
+<text x="740" y="333" font-size="23">lease IDs across eight mapped shapes</text>
+<g id="proximity"></g>
+<text x="740" y="559" font-size="21">The close-up shows the 11 that touch</text>
+<text x="740" y="588" font-size="21">or overlap company land.</text>
+<text x="740" y="628" class="small">All 11 link to the same well, W1.</text>
+</g>
+<g id="s2">
+<text x="735" y="292" class="big" fill="#5be0bc">8</text>
+<text x="740" y="332" font-size="24">distinct wells across 21 links</text>
+<text x="740" y="416" font-size="22">W1 appears on 11 lease records.</text>
+<text x="740" y="460" font-size="22">L28 links to five different wells.</text>
+<text x="740" y="552" class="small">To avoid counting production more than once,</text>
+<text x="740" y="584" class="small">we use one oil value per well per year.</text>
+</g>
+<g id="s3">
+<text x="740" y="258" class="kicker">SAME THREE WELLS EACH YEAR</text>
+<g id="fixed"></g>
+<text x="740" y="476" font-size="22">Only W2, W7 and W8 have oil values</text>
+<text x="740" y="507" font-size="22">for all three years.</text>
+<text x="740" y="568" class="small">The source omits volume units. The 2025 data</text>
+<text x="740" y="598" class="small">may cover only part of the year.</text>
+</g></g>
+<text x="740" y="678" font-size="16" fill="#98afc1">ERGIS.ddb   /   Workshop scenario as of 13 December 2026</text>
+<rect id="progress" y="716" height="4"/>
+</svg>
+<nav><audio controls preload="auto" src="data:audio/mpeg;base64,{{audio}}"></audio>
+<button>01   Expirations</button><button>02   Proximity</button><button>03   Well links</button><button>04   Oil volumes</button></nav>
+<details><summary>Inspect the 17 lease IDs and eight linked wells</summary>
+<p>Dates are simulated. The display IDs below match the film. Gaps are shortest polygon distances rounded to metres. Shared shapes and missing acreage prevent a reliable sum of acres.</p>
+<table><thead><tr><th>Lease</th><th>Lessee</th><th>Expires</th><th>Gap (m)</th><th>Recorded acres</th><th>Wells</th></tr></thead><tbody id="leaseList"></tbody></table>
+<h3>Annual oil volumes</h3><p>Units unspecified. A dash indicates missing data. The 2025 figures may be partial. No gas values were reported for these wells.</p>
+<table><thead><tr><th>Well</th><th>2023</th><th>2024</th><th>2025</th></tr></thead><tbody id="wellList"></tbody></table>
+</details></main>
+<script>
+const {shots,palette:p,leases,company,oil,points,grid}={{data}}
+const el=id=>document.getElementById(id),player=document.querySelector('audio'),buttons=[...document.querySelectorAll('button')]
+const starts=[0],clamp=v=>Math.max(0,Math.min(1,v)),fmt=v=>v==null?'—':v.toLocaleString('en-US')
+for(const s of shots)starts.push(starts.at(-1)+s.seconds)
+const total=starts.at(-1), nearby=leases.filter(l=>l.gap!==null)
+function row(table,values){
+  const tr=el(table).insertRow()
+  for(const v of values)tr.insertCell().textContent=v
+}
+for(const l of nearby)row('leaseList',[l.label,l.lessee,l.expiry,fmt(l.gap),fmt(l.area_acres),l.ids.map(k=>'W'+(k+1)).join(', ')])
+oil.forEach((r,k)=>row('wellList',['W'+(k+1),...r.map(fmt)]))
+function add(parent,tag,attrs,text=''){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  node.textContent=text
+  el(parent).append(node)
+  return node
+}
+function label(g,x,y,t,size=19,fill='#edf4fb'){
+  return add(g,'text',{x,y,fill,'font-size':size},t)
+}
+function bar(g,x,y,t,n,width,color){
+  label(g,x,y,t)
+  const b=add(g,'rect',{x:x+92,y:y-16,width:0,height:16,fill:color,rx:3})
+  const v=label(g,x+102+width,y,fmt(n))
+  return f=>{b.setAttribute('width',width*clamp(f));v.style.opacity=clamp(f)}
+}
+el('bg').setAttribute('fill',p.background)
+el('progress').setAttribute('fill',p.company)
+const monthBars=['Dec','Jan','Feb','Mar'].map((name,k)=>{
+  const n=leases.filter(l=>Number(l.expiry.slice(5,7))===([12,1,2,3][k])).length
+  return bar('months',740,391+k*43,name,n,n*10,p.expiry)
+})
+const gapBars=[bar('proximity',740,411,'0 km',11,300,p.matched),bar('proximity',740,467,'0–5 km¹',6,164,p.expiry)]
+label('proximity',740,501,'¹ Excludes touching and overlapping shapes.',16,'#bdcede')
+function polygon(d,fill,opacity){
+  add('land','path',{d,fill,'fill-opacity':opacity,'fill-rule':'evenodd',stroke:fill,'stroke-width':1.6,'vector-effect':'non-scaling-stroke'})
+}
+for(const shape of company)polygon(shape,p.company,.37)
+const scale=2.42
+for(const dim of [0,1]){
+  for(const v of new Set(grid.map(r=>r[dim]))){
+    const line=grid.filter(r=>r[dim]===v).map(r=>[348+r[2]*scale,380+r[3]*scale])
+    add('grid','polyline',{points:line.join(' '),stroke:p.outline,opacity:.35,fill:'none'})
+    if(dim===0)label('grid',line[3][0]-18,109,Math.abs(v)+'°W',14,'#a3bbc6')
+    else label('grid',41,line[2][1]-5,v+'°N',14,'#a3bbc6')
+  }
+}
+const markers=leases.map(l=>add('markers','circle',{cx:348+l.center[0]*scale,cy:380+l.center[1]*scale,r:5,fill:p.expiry,stroke:p.background}))
+const zoom=[-37.2,-14.6,68]
+const outlines=[...new Set(nearby.filter(l=>l.gap===0).map(l=>l.shape))]
+add('land','g',{id:'detail'})
+for(const shape of outlines)add('detail','path',{d:shape,fill:p.matched,'fill-opacity':.16,stroke:p.matched,'stroke-width':2,'vector-effect':'non-scaling-stroke','fill-rule':'evenodd'})
+const px=348+(points[0][0]-zoom[0])*zoom[2],py=350+(points[0][1]-zoom[1])*zoom[2]
+add('pins','circle',{cx:px,cy:py,r:7,fill:'white',stroke:p.background,'stroke-width':2})
+label('pins',px+17,py+6,'W1',21)
+add('pins','circle',{id:'pulse',cx:px,cy:py,fill:'none',stroke:'white'})
+const sorted=[...nearby].sort((a,b)=>a.ids[0]-b.ids[0])
+label('links',55,110,'17 LEASE IDs',17,p.matched)
+label('links',525,110,'8 WELLS',17,p.company)
+const curves=[]
+sorted.forEach((l,k)=>{
+  const y=146+k*32
+  label('links',56,y+6,l.label,17)
+  for(const id of l.ids){
+    const end=158+id*69
+    curves.push(add('links','path',{d:'M110 '+y+' C330 '+y+' 310 '+end+' 510 '+end,fill:'none',stroke:id===0?p.expiry:p.outline,'stroke-width':2.8,pathLength:1}))
+  }
+})
+oil.forEach((r,k)=>{
+  const y=158+k*69
+  add('links','circle',{cx:510,cy:y,r:6,fill:p.company})
+  label('links',528,y+7,'W'+(k+1))
+})
+label('annual',52,128,'ALL AVAILABLE OIL VALUES',17,p.expiry)
+label('annual',52,366,'WELLS WITH A REPORTED VALUE',17,p.company)
+const allBars=[],fixedBars=[],cells=[]
+const same=oil.filter(r=>!r.includes(null))
+for(let k=0;k<3;k++){
+  const sum=rows=>rows.reduce((s,r)=>s+(r[k]??0),0)
+  allBars.push(bar('annual',52,194+54*k,2023+k,sum(oil),sum(oil)/1600,p.expiry))
+  fixedBars.push(bar('fixed',740,308+55*k,2023+k,sum(same),sum(same)/158,p.company))
+  label('annual',52,464+53*k,2023+k)
+  oil.forEach((r,j)=>{
+    if(!k)label('annual',147+j*53,414,'W'+(j+1),15)
+    cells.push(add('annual','rect',{x:143+j*53,y:441+k*53,width:34,height:28,rx:4,stroke:p.outline,fill:r[k]===null?'none':p.company}))
+  })
+  label('annual',581,464+53*k,oil.filter(r=>r[k]!==null).length+' / 8')
+}
+label('annual',52,638,'Empty cells indicate missing values. Bar scales differ.',17,'#bdcede')
+let current=-1,frame
+function scene(i){
+  current=i
+  buttons.forEach((b,j)=>{
+    b.setAttribute('aria-current',i===j)
+    el('s'+j).style.display=i===j?'inline':'none'
+  })
+  el('headline').textContent=shots[i].headline
+  el('caption').textContent=shots[i].caption
+  el('chapter').textContent='0'+(i+1)+' / 04'
+  el('maps').style.display=i<2?'inline':'none'
+  el('links').style.display=i===2?'inline':'none'
+  el('annual').style.display=i===3?'inline':'none'
+  el('grid').style.display=el('markers').style.display=i===0?'inline':'none'
+  el('detail').style.display=el('pins').style.display=i===1?'inline':'none'
+  el('land').setAttribute('transform',i===0?'translate(348 380) scale(2.42)':'translate(348 350) scale(68) translate(37.2 14.6)')
+  el('legend').replaceChildren()
+  label('legend',41,666,'■  Company land',18,p.company)
+  label('legend',235,666,i?'□  Competitor outlines':'●  Expiring lease centres',18,i?p.matched:p.expiry)
+  const w=i?68:121
+  add('legend','path',{d:'M535 659h'+w,stroke:'white','stroke-width':2})
+  label('legend',535,686,i?'1 km':'50 km',15)
+}
+function draw(t){
+  const i=starts.slice(1,4).filter(x=>t>=x).length,u=t-starts[i]
+  if(i!==current)scene(i)
+  el('panel').style.opacity=i?clamp(u*3):1
+  if(i===0){
+    const n=Math.min(leases.length,1+Math.floor(u*10))
+    el('count').textContent=n
+    markers.forEach((m,k)=>m.style.opacity=k<n?1:0)
+    monthBars.forEach((fn,k)=>fn(u-[0,3.1,4,4.9][k]))
+  }else if(i===1){
+    gapBars.forEach((fn,k)=>fn(u-1.1*k))
+    el('detail').style.opacity=clamp(u)
+    el('pulse').setAttribute('r',10+(u%2)*9)
+    el('pulse').style.opacity=1-(u%2)/2
+  }else if(i===2){
+    curves.forEach((line,k)=>line.setAttribute('stroke-dasharray',clamp(u*.9-k*.24)+' 1'))
+  }else{
+    allBars.forEach((fn,k)=>fn(u-k*.75))
+    cells.forEach((cell,k)=>cell.style.opacity=clamp(u-Math.floor(k/8)*.75))
+    fixedBars.forEach((fn,k)=>fn(u-3-k*.75))
+  }
+  el('progress').setAttribute('width',1280*t/total)
+}
+function update(){
+  draw(player.currentTime)
+  if(!player.paused)frame=requestAnimationFrame(update)
+}
+player.onplay=update
+player.onpause=()=>{cancelAnimationFrame(frame);draw(player.currentTime)}
+player.onseeked=()=>draw(player.currentTime)
+buttons.forEach((b,i)=>b.onclick=()=>{player.currentTime=starts[i]+(player.paused?shots[i].seconds*.85:0)})
+draw(0)
+</script>
+</html>

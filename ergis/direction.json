@@ -1,0 +1,55 @@
+{
+  "palette": {
+    "background": "#111b23",
+    "outline": "#6b7a8a",
+    "company": "#5be0bc",
+    "expiry": "#ffbf59",
+    "matched": "#ff6b6b"
+  },
+  "shots": [
+    {
+      "seconds": 9,
+      "headline": "A 90-day window",
+      "caption": "14 December 2026 to 13 March 2027",
+      "chord": [
+        36,
+        42,
+        49,
+        56
+      ]
+    },
+    {
+      "seconds": 10,
+      "headline": "Near company land",
+      "caption": "The search includes land within 5 km.",
+      "chord": [
+        37,
+        44,
+        51,
+        58
+      ]
+    },
+    {
+      "seconds": 11,
+      "headline": "One well, many leases",
+      "caption": "Each link pairs a lease ID with a well.",
+      "chord": [
+        38,
+        45,
+        53,
+        64
+      ]
+    },
+    {
+      "seconds": 12,
+      "headline": "A changing sample",
+      "caption": "More wells reported oil each year.",
+      "chord": [
+        39,
+        46,
+        54,
+        65
+      ]
+    }
+  ]
+}

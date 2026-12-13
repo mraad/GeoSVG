@@ -1,0 +1,7 @@
+display.json
+__pycache__/
+*.ddb
+*.duckdb
+*.gdb/
+.env
+.DS_Store

@@ -1,0 +1,55 @@
+{
+  "palette": {
+    "background": "#0a1a2a",
+    "pipe": "#526e83",
+    "logger": "#54e3d5",
+    "high": "#ffaa00",
+    "extreme": "#ff6b6b"
+  },
+  "shots": [
+    {
+      "seconds": 10,
+      "headline": "Pipe risk in context",
+      "caption": "One in five segments rates High or Extreme.",
+      "chord": [
+        36,
+        42,
+        48,
+        54
+      ]
+    },
+    {
+      "seconds": 9,
+      "headline": "One flagged logger",
+      "caption": "Seven loggers took readings on the same day.",
+      "chord": [
+        38,
+        45,
+        53,
+        64
+      ]
+    },
+    {
+      "seconds": 11,
+      "headline": "Around the signal",
+      "caption": "The circle marks a 100 m search radius.",
+      "chord": [
+        40,
+        47,
+        55,
+        66
+      ]
+    },
+    {
+      "seconds": 8,
+      "headline": "Timing matters",
+      "caption": "The survey took place on 17 June 2025.",
+      "chord": [
+        42,
+        49,
+        57,
+        68
+      ]
+    }
+  ]
+}

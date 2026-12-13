@@ -1,0 +1,35 @@
+{
+  "palette": {
+    "background": "#1a1a1a",
+    "outline": "#6b7a8a",
+    "company": "#2ecc71",
+    "expiry": "#ff9933",
+    "matched": "#ff6b6b"
+  },
+  "shots": [
+    {
+      "seconds": 9,
+      "headline": "Expiring Leases",
+      "caption": "61 competitor leases expire Dec 14 2026-Mar 13 2027",
+      "chord": [36, 42, 49, 56]
+    },
+    {
+      "seconds": 10,
+      "headline": "Nearby Company Land",
+      "caption": "17 leases within 5km of company territory",
+      "chord": [37, 44, 51, 58]
+    },
+    {
+      "seconds": 11,
+      "headline": "Well Connections",
+      "caption": "21 lease-well pairs linked to 8 distinct wells",
+      "chord": [38, 45, 53, 64]
+    },
+    {
+      "seconds": 8,
+      "headline": "Production Data",
+      "caption": "Oil values: 3 wells 2023, 5 wells 2024, 8 wells 2025",
+      "chord": [39, 46, 54, 65]
+    }
+  ]
+}

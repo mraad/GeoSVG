@@ -1,0 +1,2 @@
+Crashes dropped from 561 to 418 between 2020 and 2024.
+Severe crashes reached 36 in 2024.

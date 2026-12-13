@@ -1,0 +1,36 @@
+{
+  "palette": {
+    "sea": "#0a1a3f",
+    "land": "#5a6b7d",
+    "dated": "#ff6b35",
+    "undated": "#4ecdc4",
+    "field": "#ffd93d",
+    "gas": "#ff9e6d"
+  },
+  "shots": [
+    {
+      "seconds": 10,
+      "headline": "Well Records Through Time",
+      "caption": "7333 dated wells from 1935 to 2024 with peak in 1980s",
+      "chord": [36, 43, 51, 60]
+    },
+    {
+      "seconds": 9,
+      "headline": "Undated Wells Revealed",
+      "caption": "1966 undated wells including 1910 Dutch records",
+      "chord": [39, 46, 54, 63]
+    },
+    {
+      "seconds": 11,
+      "headline": "Discoveries and Pipelines",
+      "caption": "1684 discoveries and 73 pipelines with 52 gas lines",
+      "chord": [42, 49, 57, 66]
+    },
+    {
+      "seconds": 8,
+      "headline": "Sleipner Øst Well Location",
+      "caption": "Well 15/9-20 S near two gas lines with no proven connection",
+      "chord": [45, 52, 60, 69]
+    }
+  ]
+}

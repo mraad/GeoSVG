@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adams County • Five years on the road</title>
+<style>
+body{margin:0;background:#0a0a0a;color:white;font:16px Arial,sans-serif}
+main{max-width:1280px;margin:auto}svg{display:block;width:100%;fill:#f6f4ee}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px}
+button{background:#242424;color:white;border:none;border-radius:6px;padding:12px;cursor:pointer;font:inherit}
+button[aria-current=true]{color:#4cc9f0}audio{flex:1;min-width:240px}
+</style>
+<main>
+<svg viewBox="0 0 1280 720" role="img" aria-label="Adams County, Ohio, 2020 to 2024. Crashes fell from 561 to 418 while severe crashes rose from 28 to 36. Seven flagged roads accounted for 78 of 146 severe crashes, including 20 on State Route 41.">
+<defs><clipPath id="window"><rect x="0" y="61" width="610" height="605"/></clipPath></defs>
+<rect id="bg" width="1280" height="720"/>
+<g clip-path="url(#window)">{{geometry}}</g>
+<text x="42" y="43" font-size="16" letter-spacing="3" font-weight="bold">ADAMS COUNTY  /  OHIO</text>
+<text id="dates" x="562" y="43" text-anchor="end" font-size="18"/>
+<g font-size="16">
+<rect id="fatal" x="45" y="683" width="12" height="12"/><text x="68" y="695">Fatal</text>
+<circle id="serious" cx="150" cy="689" r="5"/><text x="163" y="695">Suspected serious injury</text>
+<g id="other"><circle cx="389" cy="689" r="4" fill="#c8dbe4"/><text x="402" y="695">Other crashes</text></g>
+</g>
+<path d="M608 32V692" stroke="#333"/>
+<text x="653" y="44" fill="#aaa" font-size="16" letter-spacing="3">ROAD SAFETY   /   2020–2024</text>
+<text id="counter" x="1223" y="44" font-size="17" text-anchor="end"/>
+<g id="panel">
+<text id="title" x="653" y="140" font-size="49" font-weight="bold"/>
+<text id="caption" x="655" y="188" font-size="22" fill="#ddd"/>
+<g id="chart"/>
+<text id="detail" x="655" y="610" font-size="21" font-weight="bold"/>
+<text id="note" x="655" y="646" font-size="17" fill="#bbb"/>
+</g>
+<text x="655" y="695" font-size="15" fill="#999">Source   /   Adams_Crashes   +   Adams_Streets</text>
+<rect id="progress" y="716" height="4"/>
+</svg>
+<nav><audio controls preload="auto" src="data:audio/mpeg;base64,{{audio}}"></audio>
+<button>01   Timeline</button><button>02   Severity</button><button>03   Network</button><button>04   Route 41</button></nav>
+</main>
+<script>
+const {palette:p,shots,annual,routes}={{data}}
+const el=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)]
+const player=document.querySelector('audio'), buttons=all('button')
+const starts=[0]
+for(const s of shots) starts.push(starts.at(-1)+s.seconds)
+const total=starts.at(-1), clamp=x=>Math.max(0,Math.min(1,x))
+const dots=[0,1,2].map(j=>all('.level'+j)), roads=all('#highways path')
+for(const [id,key] of Object.entries({bg:'background',fatal:'fatal',serious:'serious',progress:'route',counter:'route'}))
+  el(id).setAttribute('fill',p[key])
+el('network').setAttribute('stroke-width','1.65')
+let current=-1, marks=[]
+function shape(tag,attrs,value=''){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  node.textContent=value
+  el('chart').append(node)
+  return node
+}
+function label(x,y,text,size=21,fill='white'){
+  return shape('text',{x,y,fill,'font-size':size},text)
+}
+function scene(i){
+  current=i
+  const s=shots[i]
+  buttons.forEach((b,k)=>b.setAttribute('aria-current',i===k))
+  el('title').textContent=s.headline
+  el('caption').textContent=s.caption
+  el('counter').textContent='0'+(i+1)+'    /    04'
+  el('detail').textContent=['2,483 reported crashes in five years','26 fatal crashes and 120 with suspected serious injury','53% of severe crashes on the High Injury Network','20 of the county’s 146 severe crashes'][i]
+  el('note').textContent=['The map accumulates crashes as each year appears.','Each point represents a crash. Some locations overlap.','Bars count severe crashes on flagged road records only.','The map retains nearby crashes on other roads.'][i]
+  el('chart').replaceChildren()
+  marks=[]
+  if(s.chart==='line'){
+    for(let n=0;n<=40;n+=10){
+      label(657,506-6*n,n,16,'#bbb')
+      shape('path',{d:'M700 '+(500-6*n)+'h500',stroke:'#383838'})
+    }
+    annual.forEach(([year,,v],k)=>{
+      const x=730+110*k,y=500-6*v
+      if(k) shape('path',{d:'M'+(x-110)+' '+(500-6*annual[k-1][2])+'L'+x+' '+y,stroke:p.serious,'stroke-width':4})
+      shape('circle',{cx:x,cy:y,r:7,fill:p.serious})
+      label(x-13,y-22,v,24)
+      label(x-21,539,year,19,'#ddd')
+    })
+  }else if(s.chart==='number'){
+    label(650,480,routes[0][1],260,p.route).setAttribute('font-weight','bold')
+    label(963,397,'severe crashes',31)
+    label(964,442,'2020–2024',24,'#ccc')
+  }else{
+    const ranked=s.chart==='ranked bars'
+    const rows=ranked?routes:annual
+    rows.forEach(([name,v],k)=>{
+      const y=ranked?267+k*45:279+k*61
+      label(655,y,name)
+      const x=ranked?820:749,w=v*(ranked?16.5:.7)
+      const bar=shape('rect',{x,y:y-16,height:16,fill:p.route})
+      marks.push({bar,w,text:label(x+w+14,y,v)})
+    })
+  }
+}
+function draw(t){
+  const i=starts.slice(1,4).filter(x=>t>=x).length
+  if(i!==current)scene(i)
+  const s=shots[i],u=t-starts[i],q=u/s.seconds
+  const ease=(1-Math.cos(Math.PI*q))/2
+  const z=1+.18*(s.move==='push'?ease:s.move==='pull'?1-ease:0)
+  el('map').setAttribute('transform','translate(305 364) scale('+z+') translate(-305 -375)')
+  el('panel').style.opacity=i?clamp(u*3):1
+  el('dates').textContent=i||u>=4?'2020–2024':u<1?'2020':'2020–'+(2020+Math.floor(u))
+  dots.forEach((group,j)=>group.forEach((g,k)=>{
+    g.style.opacity=(i?1:clamp((u-k)*3+.2))*(j?1:.7*(i===0?1:i===1?clamp(1-u):0))
+  }))
+  el('other').style.opacity=i?0:1
+  roads.forEach((r,k)=>r.style.opacity=i<2?0:i===2?clamp((u-.32*k)*2):k?clamp(1-u*2):1)
+  marks.forEach(({bar,w,text},k)=>{
+    const a=clamp((u-k*(i?.32:1))*1.6)
+    bar.setAttribute('width',w*(1-(1-a)**3))
+    text.style.opacity=a
+  })
+  el('progress').setAttribute('width',1280*t/total)
+}
+let frame
+function update(){
+  draw(player.currentTime)
+  if(!player.paused)frame=requestAnimationFrame(update)
+}
+player.onplay=update
+player.onpause=()=>{cancelAnimationFrame(frame);draw(player.currentTime)}
+player.onseeked=()=>draw(player.currentTime)
+buttons.forEach((b,i)=>b.onclick=()=>{player.currentTime=starts[i]+(player.paused?shots[i].seconds*.8:0)})
+draw(0)
+</script>
+</html>

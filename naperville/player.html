@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naperville · Survey 0012</title>
+<style>
+body{margin:0;background:#061329;color:#fff;font:16px Arial,sans-serif}
+main{max-width:1280px;margin:auto}svg{display:block;width:100%;fill:#f4f7ff}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px}
+button{background:#152b49;color:white;border:none;border-radius:6px;padding:12px;cursor:pointer;font:inherit}
+button[aria-current=true]{color:#4ecdc4}audio{flex:1;min-width:240px}
+.kicker{font-size:16px;letter-spacing:3px;font-weight:700;fill:#91bbc9}
+.small{font-size:18px;fill:#bdcede}
+.big{font-size:70px;font-weight:bold}
+</style>
+<main>
+<svg viewBox="0 0 1280 720" role="img" aria-label="Naperville water survey 0012. One logger marked Leak Present. Nine pipe segments within 100 metres, none High or Extreme. All five mapped break reports within 250 metres followed the survey.">
+<defs><clipPath id="frame"><rect x="20" y="85" width="684" height="530" rx="12"/></clipPath></defs>
+<rect id="bg" width="1280" height="720"/>
+<text x="37" y="53" class="kicker">NAPERVILLE    /    WATER NETWORK</text>
+<text x="679" y="53" text-anchor="end" class="small">Survey 0012</text>
+<g clip-path="url(#frame)">
+<rect x="20" y="85" width="684" height="530" fill="white" opacity=".035"/>
+<g id="pipes" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+<circle id="radius" fill-opacity=".07" stroke-width="2" stroke-dasharray="6 6"/>
+<g id="points"></g>
+<g id="flag">
+<circle id="ring" r="22" fill="none" stroke="white" stroke-width="2"/>
+<circle r="9" stroke="#071828" stroke-width="3" fill="white"/>
+</g>
+<g id="breaks"></g>
+<g id="labels"></g>
+</g>
+<g id="key" font-size="18"></g>
+<path d="M724 40V680" stroke="#354857"/>
+<text x="761" y="54" class="kicker">LEAK SURVEY</text>
+<text x="1236" y="54" class="kicker" id="chapter" text-anchor="end"/>
+<g id="panel">
+<text x="760" y="142" id="headline" font-size="43" font-weight="700"/>
+<text x="761" y="189" id="caption" font-size="21" fill="#c6d6e4"/>
+<g id="s0">
+<text x="758" y="295" class="big">4,316</text>
+<text x="761" y="335" font-size="22">pipe segments with risk ratings</text>
+<g id="riskBars"/>
+<text x="761" y="606" font-size="21">835 segments rate High or Extreme.</text>
+<text x="761" y="642" class="small">These ratings describe risk across the network.</text>
+</g>
+<g id="s1">
+<text x="761" y="264" class="kicker">LOGGER INTENSITY   /   17 JUN 2025</text>
+<g id="levels"/>
+<text x="761" y="595" font-size="21">One logger recorded “Leak Present”.</text>
+<text x="761" y="632" class="small">The other six were marked “In Progress”.</text>
+</g>
+<g id="s2">
+<text x="758" y="301" class="big">9</text>
+<text x="829" y="294" font-size="24">segments within 100 m</text>
+<g id="localBars"/>
+<text x="761" y="528" font-size="22">None rate High or Extreme.</text>
+<text x="761" y="580" class="small">The nearest Extreme segment is 131 m away.</text>
+<text x="761" y="616" class="small">A rating cannot identify the leaking pipe.</text>
+</g>
+<g id="s3">
+<text x="761" y="258" class="kicker">BREAK REPORTS WITHIN 250 M</text>
+<g id="dates"/>
+<text x="761" y="516" font-size="22">All five came after the survey.</text>
+<text x="761" y="563" class="small">The closest mapped break reported before</text>
+<text x="761" y="592" class="small">the survey was 309 m away. The later reports</text>
+<text x="761" y="621" class="small">cannot establish the source of the signal.</text>
+</g></g>
+<text x="761" y="685" font-size="15" fill="#97b2c6">Naperville.duckdb   /   Utility demonstration data</text>
+<rect id="progress" y="716" height="4"/>
+</svg>
+<nav><audio controls preload="auto" src="data:audio/mpeg;base64,{{audio}}"></audio>
+<button>01   Network</button><button>02   Survey</button><button>03   Pipe risk</button><button>04   Breaks</button></nav>
+</main>
+<script>
+const {shots,palette:p,paths,loggers,reports,prior}={{data}}
+const el=id=>document.getElementById(id),player=document.querySelector('audio'),buttons=[...document.querySelectorAll('button')]
+const starts=[0],clamp=v=>Math.max(0,Math.min(1,v))
+for(const s of shots)starts.push(starts.at(-1)+s.seconds)
+const total=starts.at(-1)
+function add(parent,tag,attrs,text=''){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  node.textContent=text
+  el(parent).append(node)
+  return node
+}
+const muted='#a1b8c8',white='#f7fbff'
+el('bg').setAttribute('fill',p.background)
+el('progress').setAttribute('fill',p.logger)
+const strokes={High:p.high,Extreme:p.extreme}
+for(const [name,d] of Object.entries(paths)){
+  add('pipes','path',{id:name,d,stroke:strokes[name]||p.pipe,'vector-effect':'non-scaling-stroke','stroke-width':strokes[name]?2.6:1.6})
+}
+function bars(target,y,step,rows,scale){
+  return rows.map(([name,n,color],k)=>{
+    const top=y+k*step
+    add(target,'text',{x:761,y:top,'font-size':19},name)
+    const bar=add(target,'rect',{x:902,y:top-14,height:14,rx:3,fill:color})
+    add(target,'text',{x:1231,y:top,'font-size':19,'text-anchor':'end'},n.toLocaleString('en-US'))
+    return f=>bar.setAttribute('width',n*scale*clamp(f-k*.27))
+  })
+}
+const charts=[
+  bars('riskBars',396,38,[['Extreme',438,p.extreme],['High',397,p.high],['Medium',507,muted],['Low',1281,muted],['Negligible',1693,muted]],.15),
+  bars('levels',310,39,loggers.map((l,k)=>['0'+(k+1),l[2],k?p.logger:white]),4.6),
+  bars('localBars',362,48,[['Low',5,p.logger],['Negligible',3,p.logger],['Medium',1,p.logger]],53)
+]
+const cameras=[[760,830,.116],[-440,-227,.385],[0,0,1.34],[0,-20,.87]]
+const project=(i,x,y)=>[362+(x-cameras[i][0])*cameras[i][2],350+(y-cameras[i][1])*cameras[i][2]]
+function tag(x,y,text){
+  add('labels','text',{x,y,fill:white,'font-size':17,'font-weight':700,stroke:p.background,'stroke-width':5,'paint-order':'stroke'},text)
+}
+const sensors=loggers.map(([x,y,v],k)=>{
+  const [cx,cy]=project(1,x,y)
+  return add('points','circle',{cx,cy,r:Math.sqrt(v)*2.1,fill:k?p.logger:white,stroke:p.background,'stroke-width':2})
+})
+const records=reports.map(([x,y,day,dist],k)=>{
+  const [cx,cy]=project(3,x,y)
+  const dot=add('breaks','circle',{cx,cy,r:6,fill:p.high,stroke:p.background})
+  const row=add('dates','text',{x:761,y:304+37*k,'font-size':20,fill:p.high},
+    day.slice(-2)+' July 2026    ·    '+dist+' m')
+  return f=>dot.style.opacity=row.style.opacity=clamp(f-k)
+})
+const [px,py]=project(3,...prior)
+add('breaks','rect',{x:px-6,y:py-6,width:12,height:12,fill:white})
+let current=-1,frame
+function scene(i){
+  current=i
+  buttons.forEach((b,j)=>{
+    b.setAttribute('aria-current',i===j)
+    el('s'+j).style.display=i===j?'inline':'none'
+  })
+  el('headline').textContent=shots[i].headline
+  el('caption').textContent=shots[i].caption
+  el('chapter').textContent='0'+(i+1)+' / 04'
+  const [cx,cy]=project(i,0,0)
+  el('pipes').setAttribute('transform','translate('+cx+' '+cy+') scale('+cameras[i][2]+')')
+  el('flag').setAttribute('transform','translate('+cx+' '+cy+')')
+  el('flag').style.display=i?'inline':'none'
+  el('points').style.display=i===1?'inline':'none'
+  el('breaks').style.display=i===3?'inline':'none'
+  el('radius').style.display=i>=2?'inline':'none'
+  for(const [name,value] of Object.entries({cx,cy,stroke:p.logger,fill:p.logger}))el('radius').setAttribute(name,value)
+  el('near').setAttribute('stroke',i===2?p.logger:p.pipe)
+  el('near').setAttribute('stroke-width',i===2?4:1.6)
+  el('key').replaceChildren()
+  el('labels').replaceChildren()
+  const legend=[
+    [[p.extreme,'Extreme'],[p.high,'High'],[muted,'Other ratings']],
+    [[white,'Leak Present'],[p.logger,'In Progress']],
+    [[p.logger,'Within 100 m'],[p.extreme,'Extreme'],[white,'Logger']],
+    [[white,'Earlier report'],[p.high,'Later reports'],[p.logger,'250 m radius']]
+  ][i]
+  legend.forEach(([color,name],k)=>{
+    const x=45+k*215
+    add('key','rect',{x,y:661,width:14,height:14,fill:color,rx:3})
+    add('key','text',{x:x+24,y:675},name)
+  })
+  if(i===1)loggers.forEach(([x,y],k)=>{
+    const [a,b]=project(1,x,y)
+    tag(a+17,b-11,'0'+(k+1))
+  })
+  if(i===2)tag(cx+18,cy-15,'Logger 01')
+  if(i===3){
+    tag(cx-48,cy-20,'Logger 01')
+    tag(px+16,py+5,'309 m')
+    tag(493,cy+55,'5 reports overlap')
+  }
+}
+function draw(t){
+  const i=starts.slice(1,4).filter(x=>t>=x).length
+  const u=t-starts[i]
+  if(current!==i)scene(i)
+  el('panel').style.opacity=i?clamp(u*3):1
+  if(i<3)charts[i].forEach(fn=>fn(u*.8))
+  el('High').style.opacity=i===0?clamp(u-.7):i===2?1:.25
+  el('Extreme').style.opacity=i===0?clamp(u-1.6):i===2?1:.25
+  el('ring').setAttribute('r',12+15*(u%2)/2)
+  el('ring').style.opacity=1-(u%2)/2
+  if(i===1)sensors.forEach((dot,k)=>dot.style.opacity=clamp(2*u-k*.46))
+  if(i>=2)el('radius').setAttribute('r',cameras[i][2]*(i===2?100:250)*clamp(u/1.3))
+  if(i===3){
+    records.forEach(fn=>fn(u-1))
+    el('labels').lastElementChild.style.opacity=clamp(u-5)
+  }
+  el('progress').setAttribute('width',1280*t/total)
+}
+function update(){
+  draw(player.currentTime)
+  if(!player.paused)frame=requestAnimationFrame(update)
+}
+player.onplay=update
+player.onpause=()=>{cancelAnimationFrame(frame);draw(player.currentTime)}
+player.onseeked=()=>draw(player.currentTime)
+buttons.forEach((b,i)=>b.onclick=()=>{player.currentTime=starts[i]+(player.paused?shots[i].seconds*.85:0)})
+draw(0)
+</script>
+</html>

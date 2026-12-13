@@ -1,129 +1,89 @@
-<p align="center">
-  <a href="https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/master/2b21ec2-20261209T183415Z/assets/Qwen-SVG-Banner-Loop_EN.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&amp;Expires=1828377255&amp;Signature=8Os8fZjfJVq01hdLgLO%2B2NO0YVw%3D"><img src="https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/master/2b21ec2-20261209T183415Z/github-previews/Qwen-SVG-Banner-Loop_EN.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&amp;Expires=1828377255&amp;Signature=OU%2FsqzDNPJYhS62lrtP5a3%2BTJos%3D" alt="Qwen-SVG generates visuals, language, and audio through a shared code representation"></a>
-</p>
+# GeoSVG | Four maps that tell a story
 
+I spent half an hour brainstorming with GPT Astra 6.3. I started with four geographic datasets and one question. Could a map explain a finding in less than a minute?
 
-<p align="center">
-  📖 <a href="README.zh-CN.md">Chinese</a> &nbsp;|&nbsp;
-  🌐 <a href="README.md">English</a>
-</p>
+I found GPT Astra 6.3 impressive. The most useful result was the polished story-map narrative. Each film starts with a question, shows the evidence on a map and ends with a limit on what the data can tell us.
 
-<p align="center">
-  🏠 <a href="https://qwen.ai/blog?id=qwen-svg&show-html=home">Homepage</a> &nbsp;|&nbsp;
-  📝 <a href="https://qwen.ai/blog?id=qwen-svg">Blog</a> &nbsp;|&nbsp;
-  📄 <a href="https://arxiv.org/abs/2612.15631">Paper</a>
-</p>
+I built this fork of [Qwen-SVG](https://github.com/QwenLM/Qwen-SVG) to test that idea. It contains four interactive maps, five short films, four original scores and the code that produced them. Each map uses Scalable Vector Graphics (SVG). The browser draws the map, labels and charts from code.
 
-## Overview
+## View a map
 
-**A central challenge in multimodal intelligence is semantic alignment across modalities.** Language conveys explicit meaning through symbols, vision records changes in space and time as pixels, and audio captures acoustic dynamics as waveforms. Visual and audio signals are typically mapped into latent spaces to extract meaning, but these representations often remain implicit and difficult to interpret.
-To bridge this semantic gap at its root, we need an explicit, unified, and interpretable representation. This motivates our proposal:
+1. Select an HTML file from the table.
+2. Select **Download raw file** on GitHub.
+3. Open the saved file in a browser.
+4. Select **Play**.
 
-**Qwen-SVG generates vision, language, and audio using a shared representation written entirely in code.**
+The player works offline. A chapter button moves the map and the music to the same point in the story. The MP4 files contain the same scenes without the controls.
 
-- **Vision | Drawing with code 🎨** — Images and videos use `<path>` to draw shapes, `<linearGradient>` to depict light and shadow, and `<animateTransform>` to set objects in motion.
-- **Language | Writing with code ✍️** — `<text>` lays out multilingual text, while `<path>` traces letterforms and calligraphic strokes.
-- **Audio | Synthesizing sound with code 🎵** — `<cosine>` stores quantized cosine coefficients, and `<band>` represents low-level noise. A JavaScript decoder uses both to reconstruct speech, sound effects, and music.
+| Dataset | Question | Offline player | Film |
+| --- | --- | --- | --- |
+| Ohio | Where did severe crashes occur? | [HTML](ohio/v2/adams.html) | [34 s](ohio/v2/adams.mp4) |
+| North Sea | Which wells disappear from a timeline? | [HTML](northsea/northsea.html) | [38 s](northsea/northsea.mp4) |
+| Naperville | What did the survey team know that day? | [HTML](naperville/naperville.html) | [38 s](naperville/naperville.mp4) |
+| ERGIS | Did the same wells report oil each year? | [HTML](ergis/ergis.html) | [42 s](ergis/ergis.mp4) |
 
-## One code file for visuals, text, and sound
+## Ohio | Count crashes on each road
 
-[![The generated code appears on the left. On the right, three panels show the character’s movements, the Chinese subtitles, and the reconstructed speech waveform.](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/previews/fa222ed-20261209T103039Z/tea-scene.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=%2FIf%2BKJagmLShe9mH5IXEDmw4bIM%3D)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/ae59879-20261208T181805Z/assets/tea-scene.gif?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=bxklzLtdYkQ%2BJFMTKBP7fDsEbjE%3D)
+<img src="images/ohio.png" width="640" alt="Seven highlighted roads in Adams County with bars for severe crashes. State Route 41 has the highest count at 20.">
 
-The tea scene uses **CodeImage for appearance, CodeVideo for motion, CodeLanguage for subtitles, and CodeAudio for sound**.
-CodeImage draws Doraemon and his teacup. CodeVideo animates him lifting the cup, CodeLanguage displays his dialogue as subtitles, and CodeAudio encodes his voice.
-All four appear in a single SVG file. The browser renders the scene, and JavaScript decodes the audio.
-[Watch the rendered video with sound (MP4)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/f135dd4-20261208T200926Z/assets/01doreamen.mp4?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=eh6busEUAj1YoNiuHo1nseRh210%3D) or download the [source file (SVG)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/main/2ab3fa0-20261209T101332Z/assets/01doreameng.svg?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=WIV%2B1joU1HCve4IsQjgh8G27m5U%3D) and open it in your browser. (If your browser blocks audio autoplay, click the scene to hear the sound.)
+Adams County recorded 2,483 crashes from 2020 through 2024. Of these, 146 were fatal or involved a suspected serious injury. Seven road records on the High Injury Network accounted for 78 of the 146 severe crashes.
 
+The bars count crashes. A crash can affect several people. The data also lacks a measure of traffic exposure for this comparison. A high count alone cannot establish the risk per trip.
 
-## Vision | Drawing with code
+[Map notes](ohio/README.md) · [First SVG preview](previews/adams.svg) · [Silent film](ohio/adams.mp4) · [Scored version](ohio/v2/README.md)
 
-### CodeImage · Paths for shape and gradients for color
+## North Sea | Give missing dates their own scene
 
-CodeImage builds objects from `<path>` elements and basic shapes. Gradients such as `<linearGradient>` depict lighting and materials, while `<g>` groups elements by object or part. This structure makes it easy to find and edit individual parts of a rendered image.
-The photograph of lilacs and a teacup shows how a photo translates into code. Paths trace the outlines, gradients capture variations in the color of the petals and the tea, and opacity gives the glass its translucent appearance.
-View the [rendered image (PNG)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/f135dd4-20261208T200926Z/assets/02lilac.png?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=DL9nNUz1Ujs5%2FmoBtWpllS4FPgk%3D) or download the [image source (SVG)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/add-project-page/97da417-20261208T181654Z/assets/lilac.svg?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=0%2BKdR4J6u7zsiKVW2cnOTnw2Fck%3D) and open it in your browser.
+<img src="images/northsea.png" width="640" alt="Regional map with discovery polygons in yellow and gas pipelines in orange. A label locates Sleipner Øst.">
 
+The database contains 9,299 wells. The timeline places 7,333 wells on the map by entry year. The next scene adds the 1,966 wells with no entry date. This group includes all 1,910 Dutch records.
 
-[![A reference photo of lilacs and a teacup appears alongside the vector image drawn layer by layer. The corresponding SVG code is highlighted as each layer appears.](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/previews/fa222ed-20261209T103039Z/PixelImage-CodeImage.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=QFMSC8SRVSF6enDmUPPZ9Jrrv7Q%3D)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/b164b2e-20261208T191826Z/assets/PixelImage-CodeImage.gif?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=Mvk0Ukky7l4HOvgRwAcU7b%2B5HxE%3D)
+The map then shows 1,684 discoveries and 73 pipelines. The final scene locates a well inside the Sleipner Øst discovery. Two gas pipelines pass nearby. The records do not prove that the well connects to either line.
 
+[Map notes and score](northsea/README.md)
 
-### CodeVideo · Animating objects with timed transforms
+## Naperville | Check the date of each report
 
-CodeVideo adds motion and timing to an image. It uses `<animateTransform>` or CSS `@keyframes` to move, rotate, and scale objects in a static scene. Parameters and keyframes specify how each object moves and when.
-Separate keyframe rules control the butterfly's wingbeats, its body posture, and its drift across the flowers.
-Watch the [rendered video (MP4)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/master/2b21ec2-20261209T183415Z/assets/03butterfly.mp4?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828377255&Signature=o%2FeM3t00emeu9j6%2BOZbBrISf4dY%3D) or download the [video source (SVG)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/master/2b21ec2-20261209T183415Z/assets/03butterfly.svg?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828377255&Signature=qHHVNVwdIcbkHFNaRsVI1IWa1Eg%3D) and open it in your browser.
+<img src="images/naperville.png" width="640" alt="A 100 metre circle surrounds a flagged logger. Nine pipe segments enter the circle. None has a High or Extreme rating.">
 
+On 17 June 2025, one of seven leak loggers recorded “Leak Present”. Nine pipe segments came within 100 metres of that logger. None had a High or Extreme risk rating.
 
-[![The butterfly’s keyframes, motion path, and corresponding CSS show how the code controls its movements and position.](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/master/2b21ec2-20261209T183415Z/github-previews/Qwen-SVG-p14-keyframe-corridor-EN.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828377255&Signature=HLAKtLmd8X7o0bgw6SVbF3vuqyM%3D)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/master/2b21ec2-20261209T183415Z/assets/Qwen-SVG-p14-keyframe-corridor-EN.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828377255&Signature=sSFwaDzYk1ylAQvQYDn1mVNFGLw%3D)
+Five break reports fell within 250 metres. All five were from July 2026. An analyst working on the survey date could not have used those reports. The source of the signal remains unknown.
 
+[Survey notes and score](naperville/README.md)
 
+## ERGIS | Count each well once
 
-## Language | Writing with code
+<img src="images/ergis.png" width="640" alt="Reported oil totals rise as more wells report. The totals for the same three wells fall over the same period.">
 
-CodeLanguage encodes both the text and the shapes of its characters. It supports editable multilingual typesetting and calligraphy drawn with vector paths. Text can take two forms.
-- **Typesetting with `<text>`** preserves the characters and uses fonts, coordinates, and spacing to control the layout. Each line of the English poem *Hope is the thing with feathers* is a separate text element, so both the words and the layout can be edited directly.
-- **Writing with `<path>`** captures character outlines and the paths of individual strokes. In “Spring Dawn,” each character has its own `<g>` group. The `ink` paths define its outline, and the `median` paths trace its strokes in writing order. The result is a poem written in vertical calligraphy.
-View the [rendered stroke paths (PNG)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/f135dd4-20261208T200926Z/assets/04spring.png?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=QDCf1NKG8%2B4OgnApryYaaLZ96vA%3D) or download the [image source (SVG)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/main/2ab3fa0-20261209T101332Z/assets/04spring.svg?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=Jnh8PRdVgvsXs7fO8hCxT8HpgF8%3D) and open it in your browser.
+This workshop scenario uses simulated lease dates in Montana and North Dakota. Seventeen competitor lease IDs fall within 5 kilometres of company land. They link to eight wells. Eleven lease IDs refer to the same well.
 
-[![Text elements form the lines of English verse, and glyph paths form the Chinese calligraphy. The corresponding SVG code appears beside each example.](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/previews/fa222ed-20261209T103039Z/hope-and-spring-dawn.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=Jr1fDwD%2FAJjcE7ZwIHPidiwmqQE%3D)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/b164b2e-20261208T191826Z/assets/hope-and-spring-dawn.gif?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=5a3VwtKbjckVo55Ub7qpvQLCva8%3D)
+A direct join would count that well’s oil eleven times. I selected the unique well IDs before I summed annual production. The table shows a second problem. The set of wells changes each year.
 
+| Year | Wells with an oil value | Total for all reporting wells | Total for the same three wells |
+| --- | ---: | ---: | ---: |
+| 2023 | 3 | 46,672 | 46,672 |
+| 2024 | 5 | 307,994 | 38,376 |
+| 2025 | 8 | 608,847 | 32,781 |
 
+The source does not specify volume units. The 2025 records may cover only part of the year. The offline player includes a table of lease IDs and well links.
 
+[Analysis notes and score](ergis/README.md)
 
+## How the software works
 
-## Audio | Synthesizing sound with code
+| Component | Function |
+| --- | --- |
+| DuckDB Spatial | Reads the geographic records, tests spatial relationships and calculates distances. |
+| Python | Checks counts and converts geographic coordinates to display coordinates. |
+| Qwen3-4B-Instruct-2507 | Drafted the captions for the first Ohio film. |
+| Qwen3-Coder-30B-A3B-Instruct | Proposed scene timing, colors, captions and musical chords for the four scored films. |
+| SVG and JavaScript | Draw the map and charts at the time specified by the audio player. |
+| NumPy | Generates stereo music from the approved chords. |
+| Playwright and FFmpeg | Capture browser frames and encode the MP4 file. |
 
-CodeAudio represents speech, sound effects, and music through frequency components, energy values, and gain. Each `<cosine>` element stores quantized cosine coefficients for one window. The `<band>` elements describe the background energy envelope of low-level noise.
-The JavaScript decoder reads these parameters, synthesizes a waveform for each window, and adds the waveforms where adjacent windows overlap. The figure labels the resulting waveform WaveAudio. In this example, 107 lines of code reconstruct 73,168 audio samples.
+I reviewed the model output before rendering. For example, the first Ohio draft assigned 20 severe crashes on State Route 41 to 2024. The source count covers five years. The final film uses the full period.
 
-[![The JavaScript decoder reads the audio code and synthesizes the frequency components step by step to reconstruct the speech waveform.](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/previews/fa222ed-20261209T103039Z/codeaudio-reconstruction.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=expF6PO2BFoiNpcrsfX4Ayi%2FRmQ%3D)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/b164b2e-20261208T191826Z/assets/codeaudio-reconstruction.gif?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=AOkzpNIRJx0TIrrGed9SoKQ0NzE%3D)
+The Qwen-SVG research inspired the design. This fork uses Qwen3 models and its own rendering code. It does not use Qwen-SVG weights or its audio decoder. The finished players contain display geometry and selected values. The source databases are excluded.
 
-[Click to download the decoded MP3](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/tmp/shinchan-20261210T080258Z/%E8%9C%A1%E7%AC%94%E5%B0%8F%E6%96%B0.mp3?OSSAccessKeyId=LTAI5t9A9sgMbfwc31wizxYZ&Expires=1828425779&Signature=Jtdjvecn7KtlwJEdgrn%2B3JcicWY%3D), or [Click to download SVG](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/tmp/shinchan-20261210T080258Z/%E8%9C%A1%E7%AC%94%E5%B0%8F%E6%96%B0.svg?OSSAccessKeyId=LTAI5t9A9sgMbfwc31wizxYZ&Expires=1828425778&Signature=HG9Ke4drNmB0MXMUgFrHx368WFI%3D)
-
-
-### From curves to waveforms
-
-[![On the left, moving a control point changes a Bézier curve. On the right, changing a cosine coefficient reshapes the synthesized waveform.](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/previews/fa222ed-20261209T103039Z/bezier-and-cosine.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=8Gd8ODvPNPbCPRMn1Xj3%2BXBDIiA%3D)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/b164b2e-20261208T191826Z/assets/bezier-and-cosine.gif?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=ksaJYttTZx%2FvShhoJt3fzBiVIF8%3D)
-
-CodeImage draws a curve from a weighted combination of control points. CodeAudio reconstructs sound from a weighted combination of windowed cosine components. Adjusting a control point changes a shape in space, while adjusting a coefficient changes an oscillation over time. Both representations make those parameters explicit.
-
-### Windowing and encoding
-
-[![The audio waveform is divided into overlapping windows, each paired with the code for its cosine coefficients.](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/previews/fa222ed-20261209T103039Z/codeaudio-windowing.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=rbauwp7ZmIWItywqA8a7vMNci4E%3D)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/b164b2e-20261208T191826Z/assets/codeaudio-windowing.gif?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=Mm6UtEP2NKOQb8X39xf860ACYVY%3D)
-
-CodeAudio divides the waveform into short, overlapping windows. It encodes their cosine coefficients using C-DCT, a transform based on the modified discrete cosine transform (MDCT). The Mandarin speech sample shown here uses a 16 kHz sampling rate, a 64 ms window, and a 32 ms hop. Each `<cosine>` element records the selected frequency-bin indices and their quantized coefficients for one window.
-
-### Coefficients and gain
-
-[![Windowed cosine components are weighted by their signed coefficients and summed to form the waveform for one window.](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/github/previews/fa222ed-20261209T103039Z/codeaudio-cosines.webp?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=CFyjQTczYBWLjpDeOO51X0nMqIg%3D)](https://ofasys-vgen-shanghai.oss-cn-shanghai.aliyuncs.com/qwen-svg/blog/b164b2e-20261208T191826Z/assets/codeaudio-cosines.gif?OSSAccessKeyId=LTAI5t8TikiJXmb33ncSnHJz&Expires=1828347212&Signature=X91BxnXcGSp%2B6RNIOlzmSjZxtlM%3D)
-
-`bins` stores frequency-bin indices and their signed coefficients. `gainOffsetDb` sets the gain offset of a window relative to its block. In this line from the clarinet waltz, the window at 9.536 seconds has a gain offset of −20 dB, and bin 50 has a quantized coefficient of −9.
-
-```xml
-<cosine at="9.536s" gainOffsetDb="-20" bins="50:-9"/>
-```
-
-## Conclusion
-
-Qwen-SVG goes beyond an attempt to unify vision, language, and audio generation through pure code. It explores a new paradigm for general intelligence: **transforming the multimodal world from implicit, continuous signals into structured code that can be read, edited, composed, and executed.**
-In this framework, the model does more than generate pixels and waveforms: it builds descriptions of the world that can be understood, modified, and executed. By releasing Qwen-SVG, we hope to help multimodal generation progress from **“perceptual realism”** to **“semantic unity”**, and from **“black-box sampling”** to **“controllable creation”**, while further connecting it with reasoning, tool use, and interaction with the environment.
-
-The expressive limits of SVG mean that Qwen-SVG cannot yet capture the full complexity of the real world; it is an initial exploration. Code, however, extends far beyond SVG and can serve as a unified medium connecting perception, reasoning, and action. We see this as a starting point toward a broader goal: **the future of intelligence lies not only in generating the world's appearances, but also in understanding, writing, and running its underlying structures.**
-
-## Citation
-
-```bibtex
-@misc{QwenSVG,
-      title  = {{Qwen-SVG}: Unified Vision-Language-Audio Generation via Pure Code Representation},
-      author = {Zhang, Zekai and Zhang, Yanran and Yin, Shengming and Yan, Kun and Xu, Xiao and Liu, Dayiheng and Zheng, Bo and Wu, Chenfei},
-      year={2026},
-      eprint={2612.15631},
-      archivePrefix={arXiv},
-      primaryClass={cs.AI},
-      url={https://arxiv.org/abs/2612.15631}, 
-}
-```
-
-## Star History
-
-[![Qwen-SVG Star History](https://api.star-history.com/svg?repos=QwenLM/Qwen-SVG&type=Date)](https://www.star-history.com/#QwenLM/Qwen-SVG&Date)
+[Build notes](BUILD.md) · [Original English overview](UPSTREAM.md) · [中文介绍](README.zh-CN.md) · [Technical report](Qwen-SVG-tech-report.pdf)

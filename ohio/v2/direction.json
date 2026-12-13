@@ -1,0 +1,63 @@
+{
+  "palette": {
+    "background": "#0a0a0a",
+    "road": "#2d2d2d",
+    "serious": "#ff6b35",
+    "fatal": "#d90429",
+    "route": "#4cc9f0"
+  },
+  "shots": [
+    {
+      "seconds": 8,
+      "headline": "Reported crashes fell",
+      "caption": "143 fewer crashes in 2024 than in 2020.",
+      "chord": [
+        36,
+        42,
+        50,
+        64
+      ],
+      "move": "hold",
+      "chart": "bars"
+    },
+    {
+      "seconds": 10,
+      "headline": "Severe crashes peaked",
+      "caption": "2024 had the most severe crashes of the five years.",
+      "chord": [
+        38,
+        45,
+        53,
+        64
+      ],
+      "move": "push",
+      "chart": "line"
+    },
+    {
+      "seconds": 7,
+      "headline": "Seven roads stood out",
+      "caption": "78 of 146 severe crashes occurred on these roads.",
+      "chord": [
+        40,
+        47,
+        55,
+        67
+      ],
+      "move": "pull",
+      "chart": "ranked bars"
+    },
+    {
+      "seconds": 9,
+      "headline": "State Route 41",
+      "caption": "The highest count among the seven flagged roads.",
+      "chord": [
+        42,
+        49,
+        57,
+        70
+      ],
+      "move": "hold",
+      "chart": "number"
+    }
+  ]
+}

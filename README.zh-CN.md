@@ -5,7 +5,7 @@
 
 <p align="center">
   📖 <a href="README.zh-CN.md">中文</a> &nbsp;|&nbsp;
-  🌐 <a href="README.md">英文</a>
+  🌐 <a href="UPSTREAM.md">英文</a>
 </p>
 
 <p align="center">
