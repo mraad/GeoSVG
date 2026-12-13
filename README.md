@@ -6,6 +6,12 @@ I found GPT Astra 6.3 impressive. The most useful result was the polished story-
 
 I built this fork of [Qwen-SVG](https://github.com/QwenLM/Qwen-SVG) to test that idea. It contains four interactive maps, five short films, four original scores and the code that produced them. Each map uses Scalable Vector Graphics (SVG). The browser draws the map, labels and charts from code.
 
+## Articles and documentation
+
+- [What a map can hide in 42 seconds](https://thunderheadxpler.blogspot.com/2026/12/what-map-can-hide-in-42-seconds.html) · [Article source](blog-draft/README.md) · [Offline HTML](blog-draft/index.html)
+- [LinkedIn post](blog-draft/LinkedIn.md) · [Project research log](BLOG-QUESTIONS.md) · [Project checklist](TODO.md)
+- [Qwen-SVG technical guide](docs/index.html) · [GeoSVG build notes](BUILD.md)
+
 ## View a map
 
 1. Select an HTML file from the table.
