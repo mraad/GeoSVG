@@ -2,6 +2,8 @@
 
 <img src="images/projects.png" width="800" alt="Four GeoSVG maps show crash locations in Ohio, wells in the North Sea region, pipe risk in Naperville and overlapping leases in ERGIS.">
 
+<p><a href="https://mraad.github.io/GeoSVG/">Watch all five films and explore the four interactive maps</a></p>
+
 I had a chart that seemed to tell a great story. Reported oil volume went from 46,672 in 2023 to 608,847 in 2025. I could have drawn three bars, added music and called it a day.
 
 Then I counted the wells.
