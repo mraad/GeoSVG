@@ -1,5 +1,6 @@
 """Run with Lean installed via python -m unittest proof.test_spatial."""
 
+import hashlib
 import subprocess
 import tempfile
 import unittest
@@ -8,9 +9,31 @@ from pathlib import Path
 import duckdb
 
 from geosvg.points import analyze
+from proof.verify import verify
 
 
 class TestSpatial(unittest.TestCase):
+    def test_snapshot_replay(self):
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "demo.ddb"
+            with duckdb.connect(str(db)) as con:
+                con.execute(Path("proof/demo.sql").read_text())
+            source = analyze(db, "sites", spatial=True)[1]["proof"]["lean"]
+            proof = db.with_suffix(".lean")
+            proof.write_text(source)
+            copy = db.with_name("copy.ddb")
+            copy.write_bytes(db.read_bytes())
+            digest = hashlib.sha256(db.read_bytes()).hexdigest()
+            self.assertEqual(verify(copy, "sites", proof), digest)
+            proof.write_text(source + "-- changed")
+            with self.assertRaisesRegex(ValueError, "Proof mismatch"):
+                verify(db, "sites", proof)
+            proof.write_text(source)
+            with duckdb.connect(str(copy)) as con:
+                con.execute("create table unrelated(i int)")
+            with self.assertRaisesRegex(ValueError, "Proof mismatch"):
+                verify(copy, "sites", proof)
+
     def test_spatial_certificate(self):
         with tempfile.TemporaryDirectory() as folder:
             db = Path(folder) / "sample.ddb"

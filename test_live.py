@@ -8,11 +8,37 @@ import duckdb
 
 from geosvg.discovery import discover
 from geosvg.engine import FACTS, direct, generate, live_plan, snapshot
-from geosvg.pitch import pitch
+from geosvg.pitch import counts_by_cell, pitch
 from geosvg.points import analyze
 
 
 class TestDiscovery(unittest.TestCase):
+    def test_grid_reuse(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "grid.ddb"
+            with duckdb.connect(str(db)) as con:
+                con.execute(
+                    "create table sites as select i as id, i as lon, i as lat from range(5) t(i)"
+                )
+            with patch("geosvg.pitch.grid_counts") as recalculate:
+                counts = counts_by_cell(db)
+                recalculate.assert_not_called()
+            self.assertEqual(
+                list(counts.values()), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2]
+            )
+            with duckdb.connect(str(db)) as con:
+                con.execute("insert into sites values (4,4,4)")
+            self.assertEqual(counts_by_cell(db), counts)
+            with duckdb.connect(str(db)) as con:
+                con.execute("update sites set lat=0")
+            with self.assertRaisesRegex(ValueError, "span"):
+                counts_by_cell(db)
+
+    def test_saved_plan_rejects_grid_before_reading_database(self):
+        for mode in ("prove", "prove_spatial"):
+            with self.assertRaisesRegex(ValueError, "saved Qwen4"):
+                generate("records", "unused.html", qwen4_low=True, **{mode: True})
+
     def test_grid_and_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "data.ddb"

@@ -1,10 +1,12 @@
 import asyncio
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import duckdb
 from mcp import ClientSession, StdioServerParameters
@@ -24,6 +26,67 @@ from geosvg.points import analyze
 
 
 class TestMaps(unittest.TestCase):
+    def test_explicit_null_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp) / "plan.json"
+            plan.write_text("null")
+            out = plan.with_suffix(".html")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "geosvg",
+                    "generate",
+                    "--prompt",
+                    "Ohio",
+                    "--plan",
+                    str(plan),
+                    "--output",
+                    str(out),
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("JSON null", result.stderr)
+            self.assertFalse(out.exists())
+
+    def test_incomplete_chapters(self):
+        facts = FACTS["ohio"]
+        shots = snapshot("ohio")[1]["shots"]
+        plan = direct(facts, shots, [], 40)
+        with self.assertRaises(ValueError):
+            validate(plan, {"claims": list(facts["claims"])[:-1]}, 40)
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict(facts, layers=facts["layers"][:-1]),
+        ):
+            out = Path(tmp) / "short.html"
+            with self.assertRaises(ValueError):
+                generate("Ohio", out, plan=plan)
+            self.assertFalse(out.exists())
+        with self.assertRaises(ValueError):
+            direct(facts, shots[:-1], [], 40)
+
+    def test_ohio_captions(self):
+        data = snapshot("ohio")[1]
+        years, roads = data["annual"], data["routes"]
+        start, first, first_severe = years[0]
+        end, last, last_severe = years[-1]
+        period = f"{start}–{end}"
+        network = sum(row[1] for row in roads)
+        severe = sum(row[2] for row in years)
+        self.assertEqual(
+            FACTS["ohio"]["claims"],
+            {
+                "all": f"{first} crashes in {start}. {last} in {end}.",
+                "severe": f"{last_severe} severe crashes in {end}. {first_severe} in {start}.",
+                "network": f"Seven roads had {network} of {severe} severe crashes in {period}.",
+                "route": f"State Route 41 had {roads[0][1]} severe crashes in {period}.",
+            },
+        )
+
     def test_snapshots(self):
         for case, facts in FACTS.items():
             _, data = snapshot(case)
@@ -63,8 +126,12 @@ class TestMaps(unittest.TestCase):
 
     def test_prompt(self):
         self.assertEqual(select("Highlight missing North Sea dates"), ("northsea", [1]))
+        for text in ("oil", "oilfields", "oil-based"):
+            self.assertEqual(select(text), ("ergis", [3]))
+        self.assertEqual(select("ERGIS soil samples"), ("ergis", []))
         for text in (
             "",
+            "soil samples",
             "Ohio and ERGIS",
             "Predict next year",
             "crashes and pipelines",

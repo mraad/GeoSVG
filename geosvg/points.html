@@ -51,7 +51,7 @@ el('source').textContent=source
 if(proof){
   if(proof.spatial){
     el('evidence').querySelector('summary').textContent='Check ID counting, grid assignment and share'
-    el('scope').textContent='Lean counted each exported ID once and checked all 16 cells. The download includes ID ranks and relative positions. Keep it private if the data are restricted.'
+    el('scope').textContent='Lean counted each exported ID once and checked all 16 cells. The proof includes the DuckDB file fingerprint. The download includes ID ranks and relative positions. Keep it private if the data are restricted.'
   }
   el('evidence').hidden=false
   el('claim').textContent=proof.claim

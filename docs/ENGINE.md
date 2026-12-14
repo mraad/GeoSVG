@@ -46,7 +46,7 @@ Use a dataset name to select a published map. Use a topic to select the chapter 
 | `ergis` | lease | company land | well links | oil |
 | `points` | records | coordinate | duplicate | unique |
 
-The planner converts the prompt to lower case. It matches parts of words. For example, “wells” alone does not select a case. “North Sea wells” selects the North Sea map. A name takes priority over a topic. A request for multiple named maps fails.
+The planner converts the prompt to lower case. Most topics match parts of words. The oil topic must start a word. “Oilfields” selects ERGIS. “Soil samples” does not. Use an explicit dataset name when the topic is ambiguous. For example, “wells” alone does not select a case. “North Sea wells” selects the North Sea map. A name takes priority over a topic. A request for multiple named maps fails.
 
 This is a limited natural-language interface. The planner cannot run a new spatial query from an arbitrary sentence. It does not interpret negation. Use a positive request. Inspect the selected case and chapter times in the JSON response.
 
@@ -79,7 +79,7 @@ The HTML file contains the SVG, the player code, the display data and the MP3 sc
 | `--duration` | Integer from 32 to 48 | Sets the total time in seconds. The default is 40. |
 | `--table` | Exact table name | Selects a [discovered point table](LIVE.md). |
 | `--geocowork` | No value | Reads the local GeoCowork MCP service. |
-| `--prove-spatial` | No value | Checks [ID counting and cell assignment](LEAN.md#check-the-spatial-assignment) plus the peak and share. Use a local DuckDB file with up to 64 valid rows. The proof includes relative positions. |
+| `--prove-spatial` | No value | Checks [ID counting and cell assignment](LEAN.md#check-the-spatial-assignment) plus the peak and share. Use a local DuckDB file with up to 64 valid rows. The proof includes relative positions. The response includes [the file hash](LEAN.md#match-a-proof-to-a-duckdb-file) in `snapshot_sha256`. |
 | `--prove` | No value | Requires a [Lean proof of the peak and share](LEAN.md#make-a-map-with-a-required-proof) for a point grid. |
 | `--live` | No value | Requests a new low-reasoning Qwen4 plan through the tunnel. |
 | `--high-reasoning` | No value | Selects high reasoning with `--live` for a complex relationship. |
@@ -158,6 +158,10 @@ A shot is one timed chapter. Each shot refers to a fact in [facts.json](../geosv
 
 3. Compare the four captions with the claim list.
 4. Check the last chapter at 32 seconds.
+
+Omit `--plan` to use the standard planner. A file that contains JSON `null` stops generation. It cannot select the standard planner. The plan must have one item per claim. Rendering requires one layer and one shot per item. A mismatch stops generation before audio or output files are written.
+
+The saved Qwen4 point plan requires the USDA duplicate count and unique ID chapters. A proof requires grid chapters. The engine rejects `--qwen4-low` with either proof option before it reads the point table. Use the standard planner or `--live` for a grid proof.
 
 The validator accepts exactly four items. Each item has exactly three fields. The notes are whole MIDI numbers from 36 to 72. Each note must be higher than the previous note. The sum of the four durations must equal the requested duration. The engine rejects a free-text caption, a repeated ID or a fact in the wrong chapter.
 

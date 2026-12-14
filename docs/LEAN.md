@@ -18,6 +18,32 @@ A proof here answers one narrow question. **Given these 16 counts, are the peak,
 
 For a simple maximum, the Python check is usually sufficient. Lean adds value when a second person needs to inspect the exact rule and replay the proof without the database. If the concern is missing records, start with the source audit and a second query.
 
+## Publication rules
+
+Apply these rules to new releases and revised stories. The author selects the proof option for the claim. The generator cannot tell whether a file is a preview or a release.
+
+| Claim in the release | Required evidence |
+| --- | --- |
+| Peak cell, tie, share or majority of mapped IDs | Generate with `--prove` or `--prove-spatial`. Replay the arithmetic proof. Check the displayed claim against the result. |
+| Each eligible ID counted once or each ID assigned to the correct grid cell | Generate with `--prove-spatial`. Match the proof to the original file. Review the source filter. |
+| Historical totals, risk ratings, dates, proximity or production in the four published stories | Use [source and caption checks](CHECKS.md). The current Lean definitions do not cover these claims. |
+| Drafts, timing and music | Use the plan validator. No proof is required. |
+
+If the spatial check cannot run on a large or remote table, restrict the proof claim to arithmetic on the exported counts. Never describe a sample as proof for the full table. Keep a source version or export identifier with aggregate evidence. Do not require a whole-file hash for an aggregate proof. A remote query may have no accessible database file.
+
+### Release checklist
+
+1. Identify the claim in the final caption.
+2. Select the required evidence from the table.
+3. Run the [source checks](CHECKS.md#check-sequence).
+4. Generate the map with the selected option.
+5. Replay the proof when the claim requires one.
+6. [Match the file](#match-a-proof-to-a-duckdb-file) for a spatial claim.
+7. Compare the final player with the reviewed caption.
+8. Archive the evidence under the source data access rules.
+
+Stop release if a required check fails. Keep restricted evidence private. A reviewer can inspect it without publishing the underlying locations.
+
 ## Follow one example
 
 The [sample table](../proof/demo.sql) contains six rows. ID 5 occurs twice at the same position. The DuckDB query groups the rows by ID. Python retains five valid positions. The grid divides the observed longitude and latitude ranges into four parts each.
@@ -203,7 +229,7 @@ An unsupported source, too many rows or a failed proof stops generation. The com
 
 ### Read the sample proof
 
-DuckDB assigns the same rank to equal valid IDs before grouping. The same query returns the grouped counts and the valid rows for each group. Python converts each coordinate to an [exact integer offset](POINTS.md#assign-a-point-to-a-cell). The Lean file lists triples in the order ID rank, horizontal offset, vertical offset.
+The first query groups rows by ID. The second query returns one position for each eligible row in ID order. It marks each change of ID. Python starts a new rank at each mark. It checks the full sequence against the ordered groups before it calls Lean. Python converts each coordinate to an [exact integer offset](POINTS.md#assign-a-point-to-a-cell). The Lean file lists triples in the order ID rank, horizontal offset, vertical offset.
 
 ```lean
 def exported : List Site := [(1, 0, 0), (2, 1, 1), (3, 2, 2),
@@ -226,7 +252,7 @@ The first four theorems apply to the [Lean model](../proof/Spatial.lean). The la
 
 The [boundary test](../proof/test_spatial.py) used both endpoints and the values immediately below, on and above each of three internal edges. A separate DuckDB query used explicit comparisons. All eleven cases agreed with Python and Lean. Lean rejected four altered inputs. The changes split one ID, moved a repeated ID, removed an extent endpoint or moved a point across an internal edge. A repeat comparison on the ten earlier tables found no changes in their 160 counts.
 
-The local timing test used 64 distinct IDs. It measured the point analysis with a new Lean process for each proof. It excluded rendering and audio. The table gives the median of three runs after one warm-up per mode.
+These historical timings exclude the new second scan and database hash. The local timing test used 64 distinct IDs. It measured the point analysis with a new Lean process for each proof. It excluded rendering and audio. The table gives the median of three runs after one warm-up per mode.
 
 | Mode | Seconds | Maintenance considerations |
 | --- | ---: | --- |
@@ -236,10 +262,44 @@ The local timing test used 64 distinct IDs. It measured the point analysis with 
 
 Use Python for exploration. Use the aggregate proof for a share claim on a large table. Select the spatial proof for a small example when a reviewer needs to check how the count was obtained.
 
+## Match a proof to a DuckDB file
+
+Use this check for a local map made with `--prove-spatial`. A reviewer needs the original database bytes, the table name, the downloaded proof and the same GeoSVG revision. Use the tested Python, DuckDB and Lean versions. An exact copy can have a different file name.
+
+1. Close all writers before you generate the map.
+2. Keep a copy of the closed database with the release records.
+3. Save the downloaded proof as `output/peak-demo/GeoSVG.lean`.
+4. Run the [verifier](../proof/verify.py) from the repository root.
+
+   ```sh
+   .venv/bin/python -m proof.verify output/peak-demo/demo.ddb sites output/peak-demo/GeoSVG.lean
+   ```
+
+5. Compare the printed SHA-256 value with `snapshot_sha256` in the original generation response.
+
+The verifier generates a fresh proof from the trusted database. It runs Lean on that generated text. It compares the downloaded file byte for byte with the generated text. It never runs the supplied file. Use this procedure before direct Lean replay if you received a file from someone else.
+
+| Check | Evidence | Limit |
+| --- | --- | --- |
+| File identity | Python reads the whole database for SHA-256. It checks file identity, size and modification metadata before discovery and after hashing. | Even a change to another table can change the hash. The hash does not identify the publisher. |
+| Row selection | Both queries read the same local file through one read-only connection. Each uses the same column selection and numeric casts. One uses range tests. The other uses absolute values. | Both trust DuckDB and the selected columns. An ID must be non-null and nonblank. Longitude must be within ±180°. Latitude must be within ±90°. |
+| ID equality | The grouped query counts valid rows per ID. The second query uses `lag` to compare adjacent IDs. Python compares ranks, positions and repetitions in order. | The comparison uses DuckDB equality and ordering. The original ID strings stay in DuckDB. |
+| Completeness | The grouped result supplies the expected number of copies for every position. The second query can return a 65th row to expose overflow. | At most 64 eligible rows and 100,000 ID groups are supported. Reading a large file still takes time. |
+| Claim | Lean checks the exported ranks, exact relative coordinates, grid, peak and share. | Lean does not open DuckDB or authenticate comments. |
+
+The query hash covers both SQL strings in execution order. A semicolon and a newline separate them. The point hash covers compact JSON triples of longitude, latitude and valid row count in ID order. The database hash covers the physical file. The proof includes the grid rules and all 16 counts.
+
+### Resolve a mismatch
+
+- If a write-ahead log (`.wal`) exists, let DuckDB finish a checkpoint. Never delete the log to bypass the check.
+- If the file changes during the check, repeat the procedure with a closed copy.
+- If the proof differs, check the table name and the original revision. A new export or a line ending change can cause a mismatch.
+- If the proof predates this feature, use the original trusted file for standalone Lean replay. Generate a new spatial proof for file verification. Aggregate proofs and the standalone peak exercise have no database fingerprint.
+
+The [replay test](../proof/test_spatial.py) accepts an exact copy. It rejects an edited proof and a database with an added empty table. The [source tests](../test_proof.py) reject an ID split with unchanged row count, a changed file state and a pending log. The offline browser test downloaded the sample proof. It matched the source file and passed Lean 4.36.0.
+
 ## What still needs evidence
 
-Lean checks the inputs in the file. It cannot authenticate the database snapshot, inspect missing records or verify the SQL filter. It trusts DuckDB to preserve ID equality in the ranks. It trusts Python to convert stored coordinates to integer offsets. Cell names and rendered text remain outside the theorem. A consistently wrong export can pass these checks.
+A matching proof shows that this software reproduced the evidence from these bytes. It cannot show that the source contains every real site. A shared error in the column selection or casts can survive both queries. Lean trusts Python to convert the coordinates to integer offsets. The checks assume a trusted, stable local database. They do not protect against a malicious writer.
 
-The downloadable Lean file includes SHA-256 hashes of the SQL text and ordered point export. The latter uses compact Python JSON for the list of longitude, latitude and valid row count triples. These comments identify the inputs used by the bridge. Lean does not authenticate them. The file contains all 16 counts. The HTML also contains positions. Keep both private when the data require it.
-
-For a release, record the source database version and grid extent. Archive the query and map with the proof. A proof file cannot detect a later edit to a subtitle or a map. Repeat the browser check after any change to the displayed claim.
+Keep both files private when the data require it. The spatial proof exposes ranks and relative positions. The player contains coordinates. Keep the generation response and source revision with the release. A later edit to a subtitle or map can leave the proof intact. Repeat the browser check after changes to a displayed claim.

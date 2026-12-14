@@ -58,6 +58,8 @@ try:
     if not args.prompt or not args.output:
         parser.error("Supply --prompt and --output.")
     plan = json.loads(args.plan.read_text()) if args.plan else None
+    if args.plan and plan is None:
+        parser.error("Supply four shots in --plan. JSON null is invalid.")
     print(
         json.dumps(
             generate(

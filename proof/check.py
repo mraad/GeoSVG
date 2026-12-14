@@ -57,7 +57,7 @@ theorem assignment : Spatial exported {w} {h} grid {total} := by
 """
 
 
-def prove(data, sql, samples=None):
+def prove(data, sql, samples=None, digest=None):
     cells = {(x, y): n for x, y, n in data["cells"]}
     values = [cells.get((x, y), 0) for y in range(4) for x in range(4)]
     count = data["counts"][3]
@@ -87,6 +87,13 @@ theorem share : Share {count} {total} {tenths} {str(majority).lower()} := by
 """
     names = ["headline", "share"]
     if samples is not None:
+        if (
+            not isinstance(digest, str)
+            or len(digest) != 64
+            or any(c not in "0123456789abcdef" for c in digest)
+        ):
+            raise ValueError("Missing database fingerprint.")
+        source += f"\n-- DuckDB snapshot SHA-256: {digest}\n"
         source += spatial_statement(samples, total)
         names.append("assignment")
     try:
@@ -111,6 +118,7 @@ theorem share : Share {count} {total} {tenths} {str(majority).lower()} := by
         )
     return {
         "spatial": samples is not None,
+        **({"snapshot": digest} if samples is not None else {}),
         "title": title,
         "caption": caption,
         "verdict": verdict,

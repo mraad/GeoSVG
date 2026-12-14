@@ -32,16 +32,20 @@ def select(prompt, case=None):
     named = [k for k in FACTS if k in words.replace(" ", "")]
     if named and case and named != [case]:
         raise ValueError("The question and the selected dataset disagree.")
+
+    def matches(term):
+        # Keep oilfield and oil-based, but exclude soil.
+        return re.search(r"\boil", words) if term == "oil" else term in words
+
     choices = (
         [case]
         if case
-        else named
-        or [k for k, terms in TOPICS.items() if any(t in words for t in terms)]
+        else named or [k for k, terms in TOPICS.items() if any(map(matches, terms))]
     )
     if len(choices) != 1 or choices[0] not in TOPICS:
         raise ValueError("Name one dataset or select a supported topic.")
     case = choices[0]
-    focus = [i for i, term in enumerate(TOPICS[case]) if term in words]
+    focus = [i for i, term in enumerate(TOPICS[case]) if matches(term)]
     if not focus and not named and case != "points":
         raise ValueError("Ask about " + ", ".join(TOPICS[case]))
     return case, focus
@@ -50,7 +54,7 @@ def select(prompt, case=None):
 def validate(plan, facts, duration):
     if not isinstance(plan, list) or len(plan) != 4:
         raise ValueError("Supply four shots.")
-    for item, key in zip(plan, facts["claims"]):
+    for item, key in zip(plan, facts["claims"], strict=True):
         if (
             not isinstance(item, dict)
             or set(item) != {"fact", "seconds", "chord"}
@@ -84,7 +88,7 @@ def direct(facts, shots, focus, duration):
         seconds[i] += 1
     return [
         {"fact": k, "seconds": t, "chord": s["chord"]}
-        for k, t, s in zip(facts["claims"], seconds, shots)
+        for k, t, s in zip(facts["claims"], seconds, shots, strict=True)
     ]
 
 
@@ -191,6 +195,8 @@ def generate(
     prove = prove or prove_spatial
     if prove and case != "points":
         raise ValueError("Lean proofs are available for point tables only.")
+    if prove and qwen4_low:
+        raise ValueError("The saved Qwen4 point plan cannot use grid proofs.")
     output = Path(output)
     if output.suffix != ".html":
         raise ValueError("Use an HTML output path.")
@@ -226,7 +232,7 @@ def generate(
     elif plan is None:
         plan = direct(facts, data["shots"], focus, duration)
     validate(plan, facts, duration)
-    for shot, item, layer in zip(data["shots"], plan, facts["layers"]):
+    for shot, item, layer in zip(data["shots"], plan, facts["layers"], strict=True):
         shot.update(item, layer=layer, caption=facts["claims"][item["fact"]])
     data["source"] = facts["source"]
     with tempfile.TemporaryDirectory() as tmp:
@@ -254,6 +260,7 @@ def generate(
         "file": str(output.resolve()),
         **({"planner": "saved-qwen4-low"} if qwen4_low else {}),
         **metadata,
+        **({"snapshot_sha256": data["proof"]["snapshot"]} if prove_spatial else {}),
         **(
             {"proof": "lean-spatial-peak-share" if prove_spatial else "lean-peak-share"}
             if prove

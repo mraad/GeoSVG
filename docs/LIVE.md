@@ -33,6 +33,10 @@ A different grid can give a different result. A count depends on the area survey
 
 Discovery reads the main schema. It suggests three questions per table from the column names. Generation checks the rows. The checks can select a different chapter sequence if IDs repeat or a coordinate axis has no span. The engine supports the point analyses above. It cannot infer a survey boundary or join arbitrary tables.
 
+For example, discovery suggests a peak for the [sample table](../proof/demo.sql) because it has an `id` column. ID 5 occurs twice. Standard generation shows the repeated ID count. Use [the proof procedure](LEAN.md#check-the-spatial-assignment) for a grid that counts each ID once.
+
+The pitch command reuses occupied cells from point analysis. It sets all other counts to zero. If analysis supplied only positions, the command computes the grid from those positions. Both paths require a span on both axes.
+
 ## Use GeoCowork
 
 1. Start the trusted GeoCowork MCP server with the inventory database.

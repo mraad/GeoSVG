@@ -9,11 +9,14 @@ from .points import analyze, grid_counts
 
 def counts_by_cell(database, table=None):
     _, data = analyze(database, table)
-    cells = grid_counts(data["points"])
+    if "cells" in data:
+        cells = {(x, y): n for x, y, n in data["cells"]}
+    else:
+        cells = grid_counts(data["points"])
     if not cells:
         raise ValueError("The grid needs a span on each axis.")
     return {
-        f"{col}{row + 1}": cells[x, row]
+        f"{col}{row + 1}": cells.get((x, row), 0)
         for row in range(4)
         for x, col in enumerate("ABCD")
     }

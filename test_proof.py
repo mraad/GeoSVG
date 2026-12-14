@@ -62,3 +62,21 @@ class TestRequiredProof(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "64 valid"):
                 analyze(db, spatial=True)
             self.assertEqual(analyze(db)[1]["counts"][1], 65)
+
+    def test_spatial_source_checks(self):
+        from geosvg.points import analyze, checked_snapshot, file_state
+
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "test.ddb"
+            with duckdb.connect(str(db)) as con:
+                con.execute("create table sites as select 1 as id, 0 as x, 0 as y")
+            # The same two coordinates belong to one ID, not two.
+            grouped = "values (1,1,0,0,1),(1,1,0,0,1)"
+            raw = "select * from sites union all select * from sites"
+            with self.assertRaisesRegex(ValueError, "differs"):
+                checked_snapshot(db, grouped, raw, file_state(db))
+            with self.assertRaisesRegex(ValueError, "changed"):
+                checked_snapshot(db, "values (2,2,0,0,1)", raw, ())
+            Path(str(db) + ".wal").touch()
+            with self.assertRaisesRegex(ValueError, "Checkpoint"):
+                analyze(db, spatial=True)

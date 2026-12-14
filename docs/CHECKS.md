@@ -2,7 +2,7 @@
 
 [Engine](ENGINE.md) · [Source build](../BUILD.md) · [Model comparison](../benchmark/README.md)
 
-See the [optional Lean check](LEAN.md) to check the peak, percentage and majority against an exported grid.
+Use the [publication rules](LEAN.md#publication-rules) before you release a point map. Local previews can run without Lean.
 
 The [spatial proof](LEAN.md#check-the-spatial-assignment) checks all 16 cell counts from exported rows. Keep the source checks below. Lean cannot identify a record that was missing from the export.
 
@@ -19,6 +19,8 @@ The [spatial proof](LEAN.md#check-the-spatial-assignment) checks all 16 cell cou
 Each case has a [claim list](../geosvg/facts.json). The plan references a claim by ID. The renderer inserts the reviewed text. A model cannot add a causal statement through a plan field. A person must still check the claim list and the labels in each template. The validator does not interpret arbitrary prose.
 
 ## Ohio
+
+The [caption test](../test_engine.py) reconstructs all four approved sentences from annual counts, the road totals and the first route count. It checks both years and the full reporting period. The layer checks establish the route identity and road count. Run `.venv/bin/python -m unittest test_engine.TestMaps.test_ohio_captions` after a wording or data change. A wording change needs review even if the numbers stay the same. This test runs in the test suite. The renderer still uses the reviewed claim file.
 
 <img src="../images/ohio.png" width="600" alt="A chart compares seven roads. State Route 41 has 20 severe crashes across five years.">
 

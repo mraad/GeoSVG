@@ -62,7 +62,8 @@
 - [x] Compare [runtime checks, snapshot proofs and algorithm proofs](docs/LEAN.md).
 - [x] Check a peak, total and tie against a DuckDB example with Lean 4.
 - [x] Confirm that Lean rejects five incorrect claims.
-- [ ] Link each proof to the source snapshot, SQL, grid rules and exported counts.
+- [x] Link each [local spatial proof](docs/LEAN.md#match-a-proof-to-a-duckdb-file) to the source snapshot, SQL, grid rules and exported counts.
+- [x] Record the source version for aggregate releases in the [publication rules](docs/LEAN.md#publication-rules). Keep whole-file hashes specific to spatial proofs.
 - [x] Include a downloadable proof with query and point export hashes.
 - [x] Check that the rendered headline uses the same cell, count, total and tie status.
 - [x] Compare [proof time and maintenance requirements](docs/LEAN.md#results-and-cost) with the Python checks.
@@ -70,5 +71,16 @@
 - [x] Compare that model with DuckDB and Python on boundary cases.
 - [x] Add exact integer checks for percentages and majority claims.
 - [x] Check all 16 cells against the exported ranks and integer offsets.
-- [ ] Verify that the rank export preserves source ID equality and includes every eligible record.
-- [ ] Decide whether to require proofs for selected published claims.
+- [x] Compare source ID groups with every eligible row in a second DuckDB scan before spatial proof generation.
+- [x] Specify which published claims require arithmetic proofs, spatial proofs or source review.
+
+## 5. Review the code
+
+- [x] Document the [audit findings](docs/AUDIT.md) and the local test results.
+- [x] Reuse computed grid counts where available.
+- [x] Reject explicit null plans and mismatched chapter counts.
+- [x] Check all four Ohio captions against the published layers.
+- [x] Exclude “soil” from oil topic matches.
+- [x] Document the limits of discovery suggestions.
+- [x] Reject saved Qwen4 point plans with proof options before reading the source.
+- [x] Validate five public cases with live Qwen4 and replay the four published maps in Chromium.
