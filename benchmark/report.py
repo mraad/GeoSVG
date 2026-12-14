@@ -19,8 +19,11 @@ CONTROLS = {
 EFFORTS = ("off", "low", "high")
 
 
-def score(name, render=False, database=None, unwrap=False):
+def score(name, render=False, database=None, unwrap=False, *, trial=None):
     rows = read_rows(name)
+    if trial is not None:
+        rows = [row for row in rows if row["trial"] == trial]
+        name = f"{name}-{trial}"
     catalog = {**FACTS, "usda": USDA} if name.startswith("q4-") else FACTS
     if [r["case"] for r in rows] != list(catalog):
         raise ValueError(f"Missing or reordered cases in {name}")
@@ -102,7 +105,9 @@ def vision(unwrap=False, review=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--render", action="store_true")
-    parser.add_argument("--qwen4", action="store_true")
+    models = parser.add_mutually_exclusive_group()
+    models.add_argument("--qwen4", action="store_true")
+    models.add_argument("--repeat", action="store_true")
     parser.add_argument("--database", type=Path)
     parser.add_argument("--unwrap", action="store_true")
     args = parser.parse_args()
@@ -110,7 +115,11 @@ if __name__ == "__main__":
         k: v for k, v in USDA.items() if k != "question"
     }:
         parser.error("The supplied data differ from the USDA benchmark.")
-    if args.qwen4:
+    if args.repeat:
+        for name in ("repeat/4b", "repeat/30b"):
+            for trial in (1, 2):
+                score(name, args.render, trial=trial)
+    elif args.qwen4:
         for effort in EFFORTS:
             score("q4-" + effort, args.render, args.database, args.unwrap)
         score("q4-fp8", args.render, args.database, args.unwrap)

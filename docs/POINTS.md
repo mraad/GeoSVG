@@ -10,13 +10,15 @@ The fifth test used the local USDA recreation database. A site can have several 
 
 ## Input contract
 
-The database must have one matching base table in the main schema. The engine reads the database in read-only mode. It disables external file access for the point query. Use a trusted DuckDB file.
+Select one base table in the main schema with [discovery](LIVE.md). Supply `--table` if several tables match. The engine reads the database in read-only mode. It disables external file access for the point query. Use a trusted DuckDB file.
 
 | Column | Requirement |
 | --- | --- |
-| `site_id` or `recareaid` | One stable ID field. A null or blank ID excludes the row. |
+| `recareaid`, `site_id`, `site_use_id`, `objectid` or `id` in priority order | One stable ID field. A null or blank ID excludes the row. |
 | `longitude` | A number or numeric string from −180 through 180 degrees. |
 | `latitude` | A number or numeric string from −90 through 90 degrees. |
+
+The engine also accepts `lon` and `lat`, or `lng` and `lat`. See the [grid rules](LIVE.md#read-the-map) for unique object IDs.
 
 The query groups the rows by ID. It excludes rows with invalid positions from the map. It retains the input count. It stops if a valid ID has two different valid positions. It stops above 100,000 ID groups. Two IDs can have the same position.
 

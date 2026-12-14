@@ -100,3 +100,46 @@ Use a remote GPU work volume. Keep the environment, caches and temporary files o
 15. Check that both job sessions closed.
 
 Keep the original result files with this report. Use a separate working copy for a new comparison. A change to a question or a claim requires a new run for both models.
+
+## Repeat with a warm-up
+
+The December 14 repeat used the original model revisions and software. The table excludes one Ohio warm-up per model. Each measured pass had four questions.
+
+| Model | Pass 1 accepted | Pass 2 accepted | Median seconds per prompt | Peak MiB |
+| --- | ---: | ---: | ---: | ---: |
+| [4B](repeat/4b.jsonl) | 2 of 4 | 2 of 4 | 3.511 | 7,794 |
+| [30B](repeat/30b.jsonl) | 3 of 4 | 3 of 4 | 16.418 | 58,285 |
+
+All 16 measured drafts matched the original response text for their model and case. Both models still misplaced the Naperville survey fact. The 4B model also misplaced the Ohio network fact. Keep the layer order check active.
+
+The original first Ohio request took 14.444 seconds for 4B and 30.417 seconds for 30B. After warm-up, the first measured Ohio request took 3.539 and 16.533 seconds respectively. Peak allocation stayed the same for both models. These times describe generation on this host. They exclude model loading and rendering.
+
+### Reproduce the repeat
+
+1. Use a new directory for the [remote procedure](#repeat-the-model-run-on-a-remote-gpu-host).
+2. Start the 4B job with two measured trials.
+
+   ```sh
+   tmux new-session -d -s geosvg_4b 'GEOSVG_TRIALS=2 CUDA_VISIBLE_DEVICES=0 python run.py 4b >4b.jsonl 2>4b.log'
+   ```
+
+3. Start the 30B job with two measured trials.
+
+   ```sh
+   tmux new-session -d -s geosvg_30b 'GEOSVG_TRIALS=2 CUDA_VISIBLE_DEVICES=1 python run.py 30b >30b.jsonl 2>30b.log'
+   ```
+
+4. Check each log for one completed Ohio warm-up.
+5. Check each result file for eight measured rows.
+6. Preserve the result files on persistent storage.
+7. Run the report on the saved pair in `benchmark/repeat/`.
+
+   ```sh
+   .venv/bin/python -m benchmark.report --repeat
+   ```
+
+8. Compare the accepted cases with the original results.
+
+The runner loads each model once. It runs Ohio once before the timed trials. It writes the warm-up duration to the log. The result files contain the two measured passes in the original case order. Each trial starts with Ohio. The runner resets the peak memory counter before each generation. The default single pass still uses the original procedure without a warm-up.
+
+The report checks each trial separately. It rejects missing or reordered cases. The [regression test](../test_benchmark.py) checks the model revision, GPU type, software versions and accepted cases against the original files. This experiment checks repeatability on fixed questions with greedy decoding. It cannot estimate accuracy on new questions.

@@ -6,10 +6,8 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 
-from prompt import planning_prompt
+from prompt import complete, planning_prompt
 
 if sys.argv[1:] not in ([], ["--fp8"], ["--self-review"]):
     raise SystemExit("Use --fp8 or --self-review, or omit both.")
@@ -39,30 +37,10 @@ Other accurate captions are allowed. A contradiction is a visible claim inconsis
         ]
     else:
         content = planning_prompt(facts[case])
-    limit = 512 if effort == "off" else 4096
-    payload = {
-        "model": "geosvg",
-        "messages": [{"role": "user", "content": content}],
-        "temperature": 0,
-        "max_tokens": limit,
-        "reasoning_effort": "none" if effort == "off" else effort,
-    }
-    req = Request(
-        f"http://127.0.0.1:{PORT}/v1/chat/completions",
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
-    )
     start = time.monotonic()
-    try:
-        with urlopen(req, timeout=900) as res:
-            response = json.load(res)
-    except HTTPError as err:
-        raise RuntimeError(err.read().decode()[:400]) from err
+    response = complete(content, effort, PORT)
     choice = response["choices"][0]
-    msg = choice["message"]
-    answer = msg.get("content") or ""
-    if "<think>" in answer:
-        raise ValueError("The server did not separate reasoning.")
+    answer = choice["message"].get("content") or ""
     return {
         "case": case,
         "frame": frame.stem if frame else None,

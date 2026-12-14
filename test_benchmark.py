@@ -6,6 +6,25 @@ from geosvg.plans import decode, read_rows, saved_low
 
 
 class TestBenchmark(unittest.TestCase):
+    def test_repeat(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        from benchmark.report import score
+
+        for model in ("4b", "30b"):
+            baseline = read_rows(model)
+            name = "repeat/" + model
+            rows = read_rows(name)
+            self.assertEqual([r["trial"] for r in rows], [1] * 4 + [2] * 4)
+            for r in rows:
+                for key in ("revision", "model", "torch", "transformers", "gpu"):
+                    self.assertEqual(r[key], baseline[0][key])
+                self.assertGreater(r["seconds"], 0)
+            with redirect_stdout(StringIO()):
+                for trial in (1, 2):
+                    self.assertEqual(score(name, trial=trial), score(model))
+
     def test_markdown_is_opt_in(self):
         row = {"draft": '```json\n[{"fact":"dated"}]\n```'}
         with self.assertRaises(ValueError):

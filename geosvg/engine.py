@@ -42,7 +42,7 @@ def select(prompt, case=None):
         raise ValueError("Name one dataset or select a supported topic.")
     case = choices[0]
     focus = [i for i, term in enumerate(TOPICS[case]) if term in words]
-    if not focus and not named:
+    if not focus and not named and case != "points":
         raise ValueError("Ask about " + ", ".join(TOPICS[case]))
     return case, focus
 
@@ -152,10 +152,15 @@ def generate(
     video=False,
     *,
     qwen4_low=False,
+    table=None,
+    live=False,
+    narrate=False,
 ):
     if type(duration) is not int or not 32 <= duration <= 48:
         raise ValueError("Use 32 to 48 seconds.")
-    case, focus = select(prompt, case)
+    if table and case not in (None, "points"):
+        raise ValueError("Select a table only for points.")
+    case, focus = select(prompt, "points" if table else case)
     output = Path(output)
     if output.suffix != ".html":
         raise ValueError("Use an HTML output path.")
@@ -166,7 +171,7 @@ def generate(
     if case == "points":
         from .points import analyze
 
-        facts, data = analyze(database)
+        facts, data = analyze(database, table)
         template = Path(__file__).with_name("points.html").read_text()
     else:
         facts = FACTS[case]
@@ -174,7 +179,25 @@ def generate(
         check(case, data, facts)
         if database:
             verify_database(case, database, data)
-    if qwen4_low:
+    if live:
+        from benchmark.prompt import complete, planning_prompt
+
+        from .plans import decode
+
+        if qwen4_low or plan is not None:
+            raise ValueError("Select one planner.")
+        content = planning_prompt(dict(facts, question=prompt), duration)
+        choice = complete(content, "low")["choices"][0]
+        plan = decode(
+            {
+                "draft": choice["message"]["content"] or "",
+                "finish": choice["finish_reason"],
+            },
+            unwrap=True,
+        )
+        if plan is None:
+            raise ValueError("Empty live plan.")
+    elif qwen4_low:
         if plan is not None or duration != 40:
             raise ValueError(
                 "Use the saved Qwen4 plan alone with a duration of 40 seconds."
@@ -188,7 +211,9 @@ def generate(
     data["source"] = facts["source"]
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        (work / "direction.json").write_text(json.dumps({"shots": data["shots"]}))
+        (work / "direction.json").write_text(
+            json.dumps({"shots": data["shots"], "narrate": narrate})
+        )
         subprocess.run([sys.executable, MEDIA / "score.py"], cwd=work, check=True)
         page = package(template, data, (work / "score.mp3").read_bytes())
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -208,6 +233,7 @@ def generate(
         "case": case,
         "file": str(output.resolve()),
         **({"planner": "saved-qwen4-low"} if qwen4_low else {}),
+        **({"planner": "live-qwen4-low"} if live else {}),
         "source": facts["source"],
         "shots": data["shots"],
     }

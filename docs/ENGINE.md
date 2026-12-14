@@ -77,6 +77,10 @@ The HTML file contains the SVG, the player code, the display data and the MP3 sc
 | `--output` | Required path ending in `.html` | Creates the parent directory if necessary. An existing file stops the build. |
 | `--case` | A case from the table | Resolves an ambiguous topic. The prompt must agree with the case. |
 | `--duration` | Integer from 32 to 48 | Sets the total time in seconds. The default is 40. |
+| `--table` | Exact table name | Selects a [discovered point table](LIVE.md). |
+| `--geocowork` | No value | Reads the local GeoCowork MCP service. |
+| `--live` | No value | Requests a new Qwen4 plan through the tunnel. |
+| `--narrate` | No value | Adds speech on macOS and subtitles to video. |
 | `--database` | Local DuckDB path | Checks a published case against its source or supplies a new point table. |
 | `--qwen4-low` | No value | Replays a saved 40-second Qwen4 plan. |
 | `--plan` | JSON file | Specifies the exact order, duration and chord for each shot. |

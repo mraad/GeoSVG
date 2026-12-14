@@ -33,7 +33,15 @@ model = (
     .to("cuda")
     .eval()
 )
-for case, facts in json.loads(Path("facts.json").read_text()).items():
+catalog = json.loads(Path("facts.json").read_text())
+trials = int(os.environ.get("GEOSVG_TRIALS", "1"))
+if trials < 1:
+    raise ValueError("Use a positive number of trials.")
+cases = list(catalog) * trials
+if trials > 1:
+    cases.insert(0, cases[0])
+for index, case in enumerate(cases):
+    facts = catalog[case]
     prompt = planning_prompt(facts)
     chat = tok.apply_chat_template(
         [{"role": "user", "content": prompt}],
@@ -49,11 +57,19 @@ for case, facts in json.loads(Path("facts.json").read_text()).items():
         tokens = model.generate(**inputs, max_new_tokens=512, do_sample=False)
     torch.cuda.synchronize()
     elapsed = time.perf_counter() - start
+    if trials > 1 and index == 0:
+        print(
+            f"Warm-up complete for {case} in {elapsed:.3f}s",
+            file=sys.stderr,
+            flush=True,
+        )
+        continue
     output = tokens[0, inputs.input_ids.shape[1] :]
     print(
         json.dumps(
             {
                 "case": case,
+                **({"trial": (index - 1) // len(catalog) + 1} if trials > 1 else {}),
                 "model": name,
                 "revision": revision,
                 "torch": torch.__version__,

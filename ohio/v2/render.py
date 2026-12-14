@@ -6,7 +6,9 @@ from playwright.sync_api import sync_playwright
 from imageio_ffmpeg import get_ffmpeg_exe
 
 story = sys.argv[1] if len(sys.argv) > 1 else "adams"
-shots = json.loads(Path("direction.json").read_text())["shots"]
+direction = json.loads(Path("direction.json").read_text())
+shots = direction["shots"]
+subs = ["-i","story.srt","-c:s","mov_text","-metadata:s:s:0","language=eng"] if direction.get("narrate") else []
 duration = sum(s["seconds"] for s in shots)
 fps = 20
 with sync_playwright() as pw:
@@ -29,7 +31,7 @@ with sync_playwright() as pw:
         page.screenshot(path=f"shot{i}.png")
     clip = dict(x=0,y=0,width=1280,height=720)
     with Popen([get_ffmpeg_exe(),"-loglevel","error","-y","-f","image2pipe","-framerate",str(fps),
-                "-i","-","-i","score.m4a","-c:a","copy","-c:v","libx264","-preset","fast","-crf","16",
+                "-i","-","-i","score.m4a",*subs,"-c:a","copy","-c:v","libx264","-preset","fast","-crf","16",
                 "-pix_fmt","yuv420p","-movflags","+faststart",f"{story}.mp4"],stdin=PIPE) as proc:
         for i in range(duration*fps):
             page.evaluate("draw(%s)" % (i/fps))
