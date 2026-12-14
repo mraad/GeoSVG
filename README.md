@@ -63,7 +63,7 @@ To replay a checked Qwen4 plan, add `--qwen4-low` to a 40-second request. See th
 ## Articles and documentation
 
 - [What an Oil Production Map Hid About Missing Data](https://thunderheadxpler.blogspot.com/2026/12/what-map-can-hide-in-42-seconds.html) · [Article source](blog-draft/README.md) · [Offline HTML](blog-draft/index.html)
-- [LinkedIn post](blog-draft/LinkedIn.md) · [Project research log](BLOG-QUESTIONS.md) · [Project checklist](TODO.md)
+- [Project research log](BLOG-QUESTIONS.md) · [Project checklist](TODO.md)
 - [Qwen-SVG technical guide](docs/index.html) · [GeoSVG build notes](BUILD.md)
 
 ## View a map offline

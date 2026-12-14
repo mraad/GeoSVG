@@ -59,7 +59,7 @@ Questions and requests in conversation order. This public copy omits local accou
 
 > Make sure to copy the generated output into the new fork.
 
-The [public fork](https://github.com/mraad/GeoSVG) uses a reviewed branch based directly on the public upstream history. The [article draft](blog-draft/README.md) and [LinkedIn adaptation](blog-draft/LinkedIn.md) are included here.
+The [public fork](https://github.com/mraad/GeoSVG) uses a reviewed branch based directly on the public upstream history. The [article draft](blog-draft/README.md) is included here.
 
 ## 13. Add a cover image
 
@@ -83,7 +83,6 @@ Storymap telling with GPT Astra 6.3 and GeoSVG, a Qwen-SVG derivative. Four anim
 
 > Let's start the LinkedIn post and make the title more clickbait: “Storymap Telling with GPT Astra 6.3 and GeoSVG" In the article, say that Storymap storytelling is built with these capabilities.
 
-[LinkedIn draft](blog-draft/LinkedIn.md)
 
 ## 17. Add a referenceable LinkedIn cover
 
