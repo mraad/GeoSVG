@@ -1,6 +1,8 @@
 import unittest
 
-from benchmark.report import FACTS, decode, read_rows, validate
+from benchmark.report import USDA
+from geosvg.engine import FACTS, validate
+from geosvg.plans import decode, read_rows, saved_low
 
 
 class TestBenchmark(unittest.TestCase):
@@ -34,3 +36,11 @@ class TestBenchmark(unittest.TestCase):
         for call in render.call_args_list:
             case = call.kwargs["case"]
             self.assertEqual(select(call.args[0], case)[0], case)
+
+    def test_saved_low_plans(self):
+        for case, facts in FACTS.items():
+            validate(saved_low(case, facts), facts, 40)
+        points = {key: value for key, value in USDA.items() if key != "question"}
+        validate(saved_low("points", points), points, 40)
+        with self.assertRaises(ValueError):
+            saved_low("points", {**points, "source": "different"})

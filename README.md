@@ -58,6 +58,8 @@ The default planner matches topic words to a map. It gives the selected chapters
 
 The four published maps work without a database or a GPU. The point analysis requires a local database. The repository excludes the source databases.
 
+To replay a checked Qwen4 plan, add `--qwen4-low` to a 40-second request. See the [offline example](docs/ENGINE.md#use-a-saved-qwen4-plan) and the [model comparison](benchmark/QWEN4.md).
+
 ## Articles and documentation
 
 - [What an Oil Production Map Hid About Missing Data](https://thunderheadxpler.blogspot.com/2026/12/what-map-can-hide-in-42-seconds.html) · [Article source](blog-draft/README.md) · [Offline HTML](blog-draft/index.html)

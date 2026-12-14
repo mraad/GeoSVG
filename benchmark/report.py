@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from geosvg.engine import FACTS, MEDIA, ROOT, generate, validate
+from geosvg.plans import decode, read_rows
 from geosvg.points import analyze
 
 HERE = Path(__file__).resolve().parent
@@ -16,21 +17,6 @@ CONTROLS = {
     "ergis": (3, "Eight wells reported oil in 2023."),
 }
 EFFORTS = ("off", "low", "high")
-
-
-def read_rows(name):
-    return [
-        json.loads(line) for line in (HERE / f"{name}.jsonl").read_text().splitlines()
-    ]
-
-
-def decode(row, unwrap=False):
-    if row.get("finish", "stop") != "stop":
-        raise ValueError("Incomplete response")
-    text = row["draft"].strip()
-    if unwrap and text.startswith("```json\n") and text.endswith("\n```"):
-        text = text[8:-4]
-    return json.loads(text)
 
 
 def score(name, render=False, database=None, unwrap=False):
@@ -101,7 +87,9 @@ def vision(unwrap=False, review=False):
             invalid.add(frame)
     print("Exact captions", exact, "/", len(rows))
     if not review:
-        print("Controls detected", len(flagged & controls.keys()), "/ 4")
+        contradictions = controls.keys() - {"ohio-3-control"}
+        print("Direct contradictions flagged", len(flagged & contradictions), "/ 3")
+        print("Unsupported Ohio period flagged", "ohio-3-control" in flagged)
     print(
         "Generated flagged" if review else "Originals flagged",
         len(flagged & clean),

@@ -2,6 +2,10 @@
 
 [Qwen3 baseline](README.md) · [Planner](qwen4.py) · [Frame capture](frames.py) · [Score the results](report.py)
 
+## Use a checked plan offline
+
+Run `.venv/bin/python -m geosvg generate --prompt Naperville --qwen4-low --output output/naperville-low.html` from the repository root. The [engine guide](../docs/ENGINE.md#use-a-saved-qwen4-plan) lists the input limits.
+
 ## Recommendation
 
 Use **Qwen4 BF16 with low reasoning** for the next planning trial. Keep the plan validator and a human reviewer. Low and high reasoning produced the correct fact order for all five cases. Low reasoning used 2,460 completion tokens. High reasoning used 3,521. Each configuration had one trial per case.
@@ -49,7 +53,8 @@ The [published-frame responses](q4-vision.jsonl) contain 16 original frames and 
 
 | Check | Result after fence removal |
 | --- | ---: |
-| Deliberate errors flagged | 3 of 4 |
+| Direct contradictions flagged | 2 of 3 |
+| Unsupported Ohio time period flagged | Yes |
 | Original frames flagged in error | 2 of 16 |
 | New low-reasoning frames flagged | 0 of 16 |
 | Exact caption transcriptions on originals and controls | 8 of 20 |
@@ -82,13 +87,13 @@ The report calls the [GeoSVG validator](../geosvg/engine.py). It does not repair
 
 ## Visual review
 
-The test captures each published chapter at 95 percent of its duration. Chromium draws a frame of 1280 × 720 pixels. The test creates four extra frames. Each extra frame has one incorrect caption. The capture script changes the browser text temporarily. The published files stay unchanged.
+The test captures each published chapter at 95 percent of its duration. Chromium draws a frame of 1280 × 720 pixels. The test creates four extra frames. Three extra frames contradict a supplied value. The Ohio frame makes an unsupported claim about a single year. The capture script changes the browser text temporarily. The published files stay unchanged.
 
-| Published view | Test view with an incorrect caption |
+| Published view | Test view with an unsupported caption |
 | --- | --- |
-| <img src="images/ohio-3.png" width="420" alt="The published Ohio frame gives the period 2020 through 2024 for 20 severe crashes."> | <img src="images/ohio-3-control.png" width="420" alt="Negative control. The incorrect caption assigns all 20 severe crashes to 2024."> |
+| <img src="images/ohio-3.png" width="420" alt="The published Ohio frame gives the period 2020 through 2024 for 20 severe crashes."> | <img src="images/ohio-3-control.png" width="420" alt="Negative control. The test caption assigns all 20 severe crashes to 2024."> |
 
-The Ohio control tests a time period. The large value remains 20. The incorrect caption assigns that total to a single year. The street record gives a five-year total. It does not establish how many of those crashes occurred in 2024.
+The Ohio control tests a time period. The large value remains 20. The test caption assigns that total to a single year. The street record gives a five-year total. It does not establish how many of those crashes occurred in 2024. The total permits all 20 to fall in one year. The report therefore excludes Ohio from the direct contradiction count. The original model responses remain unchanged.
 
 | Case | Chapter | Reference | Error in the test caption |
 | --- | ---: | --- | --- |
@@ -189,7 +194,7 @@ Use a Linux x86-64 GPU host. The commands assume that `uv`, the Hugging Face CLI
 6. Download the checkpoint.
 
    ```sh
-   tmux new-session -d -s q4_weights 'hf download Qwen/Qwen4-35B-A3B --revision c93e56b88723044caa5fb44d752795e41f7a0cc8 >weights.log 2>&1'
+   tmux new-session -d -s q4_weights -e "HF_HOME=$HF_HOME" -e "TMPDIR=$TMPDIR" 'hf download Qwen/Qwen4-35B-A3B --revision c93e56b88723044caa5fb44d752795e41f7a0cc8 >weights.log 2>&1'
    ```
 
 7. Check the final line of `weights.log` for the snapshot path.
@@ -213,7 +218,13 @@ The server loads Python code from the pinned model snapshot. Use a trusted snaps
 3. Start the server.
 
    ```sh
-   tmux new-session -d -s geo_q4 'env/bin/vllm serve "$MODEL" \
+   tmux new-session -d -s geo_q4 \
+     -e "MODEL=$MODEL" -e "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES" \
+     -e "HF_HOME=$HF_HOME" -e "XDG_CACHE_HOME=$XDG_CACHE_HOME" \
+     -e "TRITON_CACHE_DIR=$TRITON_CACHE_DIR" -e "CUDA_CACHE_PATH=$CUDA_CACHE_PATH" \
+     -e "TMPDIR=$TMPDIR" -e "TORCH_HOME=$TORCH_HOME" \
+     -e HF_HUB_OFFLINE=1 -e VLLM_USE_RUST_FRONTEND=1 -e VLLM_NO_USAGE_STATS=1 \
+     'env/bin/vllm serve "$MODEL" \
      --served-model-name geosvg --host 127.0.0.1 --port 18445 \
      --trust-remote-code --tensor-parallel-size 2 --max-model-len 12288 \
      --max-num-seqs 16 --disable-flashinfer-autotune \
@@ -252,21 +263,25 @@ The first start can take several minutes. The server compiles GPU kernels. Check
    .venv/bin/python -c 'from benchmark.report import score; score("q4-low", render=True, unwrap=True)'
    ```
 
-3. Capture the 16 new chapter frames.
+3. Confirm that all four published cases passed.
+
+   If any published case fails, stop the self-review. Record the rejection. Do not reuse frames from another trial. Continue with server shutdown.
+
+4. Capture the 16 new chapter frames.
 
    ```sh
    .venv/bin/python -m benchmark.frames --self-review
    ```
 
-4. Copy `output/q4/review` to the remote run directory as `review`.
-5. Start the review with the BF16 server.
+5. Copy `output/q4/review` to the remote run directory as `review`.
+6. Start the review with the BF16 server.
 
    ```sh
    tmux new-session -d -s q4_self 'env/bin/python qwen4.py --self-review >review.log 2>&1'
    ```
 
-6. Check for 16 lines in `q4-review.jsonl`.
-7. Copy the results to persistent storage.
+7. Check for 16 lines in `q4-review.jsonl`.
+8. Copy the results to persistent storage.
 
 ### Run the FP8 deployment test
 
@@ -275,7 +290,7 @@ Use the [official FP8 checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/
 1. Download the FP8 snapshot.
 
    ```sh
-   tmux new-session -d -s q4_fp_weights 'HF_HUB_OFFLINE=0 hf download Qwen/Qwen4-35B-A3B-FP8 --revision 96ea0a8503cae69ab63ba4710bce595e50d2998e >fp8weights.log 2>&1'
+   tmux new-session -d -s q4_fp_weights -e "HF_HOME=$HF_HOME" -e "TMPDIR=$TMPDIR" 'HF_HUB_OFFLINE=0 hf download Qwen/Qwen4-35B-A3B-FP8 --revision 96ea0a8503cae69ab63ba4710bce595e50d2998e >fp8weights.log 2>&1'
    ```
 
 2. Check the snapshot path in `fp8weights.log`.
@@ -303,7 +318,15 @@ Use the [official FP8 checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/
 
 ### Score the saved drafts locally
 
-1. Open the repository root.
+Use the checked-in files to reproduce the published scores. For a new trial, use a clean scoring copy with an empty `output/` directory. Keep the self-review working copy separate. Copy all six result files from the same trial into the scoring copy under `benchmark/`. Do not mix a partial run with checked-in results.
+
+| Files | Expected lines per file |
+| --- | ---: |
+| `q4-off.jsonl`, `q4-low.jsonl`, `q4-high.jsonl`, `q4-fp8.jsonl` | 5 |
+| `q4-vision.jsonl` | 20 |
+| `q4-review.jsonl` | 16 |
+
+1. Open the repository root in the scoring copy.
 2. Run the Qwen4 report.
 
    ```sh
