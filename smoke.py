@@ -37,6 +37,21 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             assert page.evaluate(
                 "document.querySelector('#caption').getBoundingClientRect().right <= 1270"
             ), (path, i)
+        if page.locator("#evidence:not([hidden])").count():
+            claim = page.locator("#claim").text_content()
+            assert claim == page.evaluate("shots[3].caption")
+            assert claim == page.evaluate("""el('headline').textContent+'. '+
+                el('caption').textContent+' '+el('verdict').textContent""")
+            assert page.evaluate(
+                "el('value').textContent===counts[3].toLocaleString('en-US')"
+            )
+            page.locator("#evidence summary").click()
+            with page.expect_download() as download:
+                page.locator("#proof-file").click()
+            assert (
+                download.value.path().read_text()
+                == page.locator("#proof-source").text_content()
+            )
         assert not errors, errors
         page.close()
         print("PASS", path.name)

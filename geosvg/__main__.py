@@ -30,9 +30,16 @@ parser.add_argument(
     action="store_true",
     help="Use high reasoning with --live for complex relationships.",
 )
+parser.add_argument(
+    "--prove",
+    action="store_true",
+    help="Require a Lean proof of the point grid peak and share.",
+)
 parser.add_argument("--video", action="store_true")
 args = parser.parse_args()
 try:
+    if args.prove and args.command != "generate":
+        parser.error("Use --prove with generate.")
     if args.command == "pitch":
         from .pitch import pitch
 
@@ -60,6 +67,7 @@ try:
                 live=args.live,
                 high_reasoning=args.high_reasoning,
                 narrate=args.narrate,
+                prove=args.prove,
                 table=args.table,
             ),
             indent=2,

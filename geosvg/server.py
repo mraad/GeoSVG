@@ -29,9 +29,11 @@ async def create_story(
     high_reasoning: bool = False,
     narrate: bool = False,
     video: bool = False,
+    prove: bool = False,
 ) -> dict:
     """Create an offline map for Ohio, North Sea, Naperville, ERGIS or point coverage.
     Name one dataset. For local points ask about duplicate records or unique IDs.
+    Set prove for a point grid with a required Lean peak and share proof.
     Set live for Qwen4 low reasoning. Add high_reasoning for complex relationships.
     Inspect planner and errors for offline fallback.
     Set qwen4_low to true to use a saved 40-second Qwen4 plan.
@@ -53,6 +55,7 @@ async def create_story(
         high_reasoning=high_reasoning,
         narrate=narrate,
         video=video,
+        prove=prove,
     )
 
 

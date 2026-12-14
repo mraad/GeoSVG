@@ -23,14 +23,12 @@ def grid_counts(points):
     return Counter()
 
 
-def analyze(database, table=None):
+def analyze(database, table=None, *, prove=False):
     match = choose(database, table)
     table, key = match["table"], match["key"]
     quoted = table.replace('"', '""')
     lon, lat = match["longitude"], match["latitude"]
-    rows = query(
-        database,
-        f"""with points as (
+    sql = f"""with points as (
             select "{key}" as id, try_cast("{lon}" as double) as x,
                    try_cast("{lat}" as double) as y from main."{quoted}"
         ), checked as (
@@ -39,8 +37,8 @@ def analyze(database, table=None):
         )
         select count(*) as n, count(*) filter(ok) as valid, min(x) filter(ok) as lon, min(y) filter(ok) as lat,
                count(distinct (x,y)) filter(ok) as positions
-        from checked group by id order by id limit 100001""",
-    )
+        from checked group by id order by id limit 100001"""
+    rows = query(database, sql)
     if len(rows) > 100000 or any(r[4] > 1 for r in rows):
         raise ValueError(
             "The table exceeds 100,000 ID groups or an ID has conflicting positions."
@@ -62,7 +60,7 @@ def analyze(database, table=None):
     }
     counts = [total, valid, valid - len(points), len(points)]
     grid = {}
-    if key in ("objectid", "id") and valid == len(points):
+    if prove or (key in ("objectid", "id") and valid == len(points)):
         cells = grid_counts(points)
         if cells:
             peak = max(cells.values())
@@ -84,9 +82,23 @@ def analyze(database, table=None):
                 "peak": f"The largest cell count is {peak:,}.",
             }
     chords = [[36, 43, 51, 60], [39, 46, 54, 63], [42, 49, 57, 66], [45, 52, 60, 69]]
-    return facts, {
+    data = {
         "points": points,
         "counts": counts,
         **grid,
         "shots": [{"headline": h, "chord": c} for h, c in zip(facts["layers"], chords)],
     }
+    if prove:
+        if not grid:
+            raise ValueError("A grid proof requires a span on both axes.")
+        from proof.check import prove as prove_peak
+
+        evidence = prove_peak(data, sql)
+        data["proof"] = evidence
+        data["counts"][1] = len(points)
+        data["shots"][1]["headline"] = "Mapped IDs"
+        data["shots"][3]["headline"] = evidence["title"]
+        facts["layers"][1] = "Mapped IDs"
+        facts["claims"]["valid"] = f"We can map {len(points):,} distinct IDs."
+        facts["claims"]["peak"] = evidence["claim"]
+    return facts, data

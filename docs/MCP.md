@@ -50,6 +50,15 @@ The example uses a client that accepts `mcpServers` JSON. Other clients can use 
 
 The duration is optional. The default is 40 seconds. The valid range is 32 to 48 seconds. Each call uses a unique file name. The client cannot supply an output path, a database path, executable code or SQL through the tool arguments.
 
+## Require a grid proof
+
+Set `GEOSVG_POINTS` to the [demonstration database](LEAN.md#run-the-pilot). The server process needs Lean on its path.
+
+1. Send `{"prompt":"Which cell has the most records?","table":"sites","prove":true}` to `create_story`.
+2. Check the response for `"proof":"lean-peak-share"`.
+3. Open the returned HTML file.
+4. Follow the [download procedure](LEAN.md#make-a-map-with-a-required-proof).
+
 ## Request a live plan
 
 1. Start the [Qwen4 tunnel](LIVE.md#make-the-film) on the host that runs GeoSVG.

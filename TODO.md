@@ -63,9 +63,10 @@
 - [x] Check a peak, total and tie against a DuckDB example with Lean 4.
 - [x] Confirm that Lean rejects five incorrect claims.
 - [ ] Link each proof to the source snapshot, SQL, grid rules and exported counts.
-- [ ] Check that the rendered headline uses the same cell, count, total and tie status.
+- [x] Include a downloadable proof with query and point export hashes.
+- [x] Check that the rendered headline uses the same cell, count, total and tie status.
 - [ ] Compare proof time and maintenance cost with the existing Python checks.
 - [ ] Prove the counting rule for unique IDs and grid boundaries on a small exact coordinate model.
 - [ ] Compare that model with DuckDB and Python on boundary cases.
-- [ ] Add exact integer checks for percentages and majority claims.
+- [x] Add exact integer checks for percentages and majority claims.
 - [ ] Decide whether to require proofs for selected published claims.
