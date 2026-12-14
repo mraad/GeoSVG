@@ -1,0 +1,46 @@
+{
+  "ohio": {
+    "question":"How did reported crashes change in Adams County?",
+    "source":"Adams_Crashes and Adams_Streets, 2020–2024",
+    "layers":["annual totals","severe by year","seven roads","one route"],
+    "claims":{
+      "all":"561 crashes in 2020. 418 in 2024.",
+      "severe":"36 severe crashes in 2024. 28 in 2020.",
+      "network":"Seven roads had 78 of 146 severe crashes in 2020–2024.",
+      "route":"State Route 41 had 20 severe crashes in 2020–2024."
+    }
+  },
+  "northsea": {
+    "question":"Show the history of offshore exploration and highlight missing dates.",
+    "source":"Wells, Discoveries, Pipelines and the two well relationship tables",
+    "layers":["timeline","missing dates","pipeline inventory","Sleipner detail"],
+    "claims":{
+      "dated":"7,333 of 9,299 wells have entry dates.",
+      "unknown":"1,966 wells have no entry date.",
+      "gas":"52 of 73 pipelines carry gas.",
+      "near":"Two gas lines pass near the well at Sleipner Øst."
+    }
+  },
+  "naperville": {
+    "question":"What evidence was available on the survey date?",
+    "source":"WaterRiskLine, Leak_Loggers, Logger_Areas and MainBreaks, survey 0012",
+    "layers":["pipe network","survey","search radius","later reports"],
+    "claims":{
+      "risk":"835 segments have a High or Extreme rating.",
+      "signal":"One of seven loggers flagged a leak on 17 June 2025.",
+      "radius":"Nine segments enter the 100 m search area.",
+      "breaks":"All five reports within 250 m date from July 2026."
+    }
+  },
+  "ergis": {
+    "question":"How does reporting coverage affect the oil comparison?",
+    "source":"Competitor_Leases, Company_Leases, Wells and Production_Annual_23_25_UWI, simulated dates",
+    "layers":["regional window","company proximity","well links","annual coverage"],
+    "claims":{
+      "window":"61 regional IDs expire in the simulated 90 days.",
+      "distance":"17 IDs are within 5 km of company land.",
+      "links":"21 lease and well pairs refer to eight wells.",
+      "coverage":"3 wells reported oil in 2023. 8 reported it in 2025."
+    }
+  }
+}

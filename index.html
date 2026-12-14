@@ -28,8 +28,14 @@ footer{border-top:1px solid #a1b3af;margin-top:2rem}
 <header><strong>GeoSVG</strong><a href="https://github.com/mraad/GeoSVG">View on GitHub ↗</a></header>
 <main>
 <h1>Four maps that tell a story</h1>
-<p>Play a short film with music, or open the interactive map to explore each chapter.</p>
+<p>Start with ERGIS. Compare the two oil charts. Open the interactive map to inspect the well records.</p>
 <section aria-label="Map stories">
+<article id="ergis">
+<div class="row"><h2>ERGIS</h2><small>42 s · Music</small></div>
+Did the same wells report oil each year?
+<video controls playsinline preload="none" aria-label="ERGIS film" poster="images/ergis.png" src="ergis/ergis.mp4"></video>
+<a href="ergis/ergis.html">Open interactive map →</a>
+</article>
 <article id="ohio">
 <div class="row"><h2>Ohio</h2><small>34 s · Music</small></div>
 Where did severe crashes occur?
@@ -48,12 +54,6 @@ What did the survey team know that day?
 <video controls playsinline preload="none" aria-label="Naperville film" poster="images/naperville.png" src="naperville/naperville.mp4"></video>
 <a href="naperville/naperville.html">Open interactive map →</a>
 </article>
-<article id="ergis">
-<div class="row"><h2>ERGIS</h2><small>42 s · Music</small></div>
-Did the same wells report oil each year?
-<video controls playsinline preload="none" aria-label="ERGIS film" poster="images/ergis.png" src="ergis/ergis.mp4"></video>
-<a href="ergis/ergis.html">Open interactive map →</a>
-</article>
 <article id="original">
 <div class="row"><h2>Ohio · Original</h2><small>28 s · Silent</small></div>
 Compare the first cut with the scored version.
@@ -62,7 +62,7 @@ Compare the first cut with the scored version.
 </article>
 </section>
 </main>
-<footer><a href="https://thunderheadxpler.blogspot.com/2026/12/what-map-can-hide-in-42-seconds.html">Read the story behind the maps ↗</a><a href="#">Back to top ↑</a></footer>
+<footer><a href="https://github.com/mraad/GeoSVG/blob/main/docs/ENGINE.md">Build a map ↗</a><a href="https://github.com/mraad/GeoSVG/blob/main/benchmark/README.md">Compare model results ↗</a><a href="https://thunderheadxpler.blogspot.com/2026/12/what-map-can-hide-in-42-seconds.html">Read the story behind the maps ↗</a><a href="#">Back to top ↑</a></footer>
 <script>
 const films = document.querySelectorAll('video');
 for (const film of films) {

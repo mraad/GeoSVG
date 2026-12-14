@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoSVG | Point coverage</title>
+<style>
+body{margin:0 auto;max-width:1280px;background:#09222c;color:#ebf6f3;font:17px system-ui}
+svg{display:block;width:100%;fill:currentColor}nav{display:flex;flex-wrap:wrap;gap:8px;padding:16px}
+button{font:inherit;padding:10px;background:#16404a;color:inherit;border:1px solid #54838c;border-radius:6px;cursor:pointer}
+button[aria-current=true]{background:#70e2c5;color:#09222c}audio{flex:1;min-width:240px}
+details{padding:0 20px 20px}li{margin:.4em}
+</style>
+<main>
+<svg viewBox="0 0 1280 720" role="img" aria-label="Longitude and latitude plot. The last chapter shows one point per valid ID. See the count table below.">
+<rect width="1280" height="720" fill="#09222c"/>
+<g font-size="18" letter-spacing="3" fill="#99c5cb"><text x="46" y="55">GEOSVG   /   POSITION CHECK</text><text x="1230" y="55" text-anchor="end" id="chapter"/></g>
+<g id="grid" font-size="15" fill="#afcbd0"/>
+<g id="marks" fill="#70e2c5" opacity=".8"/>
+<text x="780" y="200" id="headline" font-size="42"/>
+<text x="780" y="315" id="value" fill="#70e2c5" font-size="86" font-weight="bold"/>
+<text x="780" y="380" id="caption" font-size="21"/>
+<text x="780" y="487" id="legend" fill="#ffd38e" font-size="19"/>
+<text x="780" y="524" font-size="18">IDs can share the same position.</text>
+<text x="46" y="676" font-size="18">Longitude and latitude in degrees · North is up · The plot shows valid positions only.</text>
+<rect id="progress" y="715" height="5" fill="#70e2c5"/>
+</svg>
+<nav aria-label="Chapters"><audio controls preload="auto" src="data:audio/mpeg;base64,{{audio}}"></audio></nav>
+<details><summary>Inspect the counts</summary><p id="source"></p><ol></ol></details>
+</main>
+<script>
+const {points,counts,shots,source}={{data}}
+const el=id=>document.getElementById(id), player=document.querySelector('audio')
+const starts=[0], buttons=[]
+for(const [i,s] of shots.entries()){
+  starts.push(starts[i]+s.seconds)
+  const button=document.createElement('button'), li=document.createElement('li')
+  button.textContent=s.headline
+  button.onclick=()=>{player.currentTime=starts[i]+(player.paused?s.seconds*.85:0)}
+  buttons.push(button)
+  document.querySelector('nav').append(button)
+  li.textContent=s.caption
+  document.querySelector('ol').append(li)
+}
+el('source').textContent=source
+function extent(k){
+  const a=points.map(p=>p[k]),lo=Math.min(...a),hi=Math.max(...a)
+  return [(hi+lo)/2,Math.max(hi-lo,.01)]
+}
+const [lon,w]=extent(0),[lat,h]=extent(1),scale=Math.min(610/w,465/h)
+const X=x=>395+(x-lon)*scale,Y=y=>358-(y-lat)*scale
+for(let i=0;i<=4;i++){
+  const x=lon+(i/4-.5)*w,y=lat+(i/4-.5)*h
+  el('grid').innerHTML+=`<path stroke="#28505a" d="M${X(x)} 110V606 M80 ${Y(y)}H710"/><text x="${X(x)}" y="630" text-anchor="middle">${x.toFixed(2)}</text><text x="74" y="${Y(y)+5}" text-anchor="end">${y.toFixed(2)}</text>`
+}
+let current=-1,frame
+function draw(t){
+  const i=starts.slice(1,4).filter(v=>v<=t).length
+  if(i!==current){
+    current=i
+    buttons.forEach((b,j)=>b.setAttribute('aria-current',i===j))
+    el('chapter').textContent=`0${i+1} / 04`
+    el('headline').textContent=shots[i].headline
+    el('caption').textContent=shots[i].caption
+    el('value').textContent=counts[i].toLocaleString('en-US')
+    el('legend').textContent=['Larger circles show more rows per ID.','Each dot shows one retained ID.','Amber marks IDs with repeated rows.','Each dot shows one retained ID.'][i]
+    el('marks').innerHTML=points.filter(p=>i!==2||p[2]>1).map(([x,y,n])=>
+      `<circle cx="${X(x)}" cy="${Y(y)}" r="${i?2.3:Math.min(9,2*Math.sqrt(n))}"/>`).join('')
+    el('marks').setAttribute('fill',i===2?'#ffd38e':'#70e2c5')
+  }
+  el('progress').setAttribute('width',1280*t/starts[4])
+  el('marks').style.opacity=.25+.6*Math.min(1,(t-starts[i])*1.5)
+}
+function update(){draw(player.currentTime);if(!player.paused)frame=requestAnimationFrame(update)}
+player.onplay=update
+player.onpause=()=>{cancelAnimationFrame(frame);draw(player.currentTime)}
+player.onseeked=()=>draw(player.currentTime)
+draw(0)
+</script></html>

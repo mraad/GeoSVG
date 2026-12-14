@@ -1,0 +1,5 @@
+duckdb==2.0.1
+numpy==2.5.5
+imageio-ffmpeg==0.8.2
+playwright==1.66.0
+mcp==1.30.0

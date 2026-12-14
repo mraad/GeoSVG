@@ -2,6 +2,8 @@
 
 Each film uses a fixed data snapshot. The fork includes the finished players, films, scores, model drafts and rendering code. The source databases and intermediate data files are excluded. The players work without these files.
 
+Use the [engine procedure](docs/ENGINE.md) to generate a new cut from the published maps. Use the procedures below to rebuild the original maps. A source build writes files in the case directory. Use a clean working copy to protect local changes.
+
 ## Input files
 
 Each exporter reads a local DuckDB database. The database must contain the tables and columns in the exporter queries. The checks in each exporter apply to the original snapshot. A change to the input data can require changes to the checks, captions, chart scales and map extent.
@@ -22,9 +24,16 @@ The exporters use Python and the DuckDB command line with the spatial extension.
 ## Export a snapshot
 
 1. Open the directory for the selected dataset.
-2. Set the database path in `export.py`.
-3. Run `python3 export.py`. For North Sea, use `python3 export.py /path/to/ne_50m_land.shp` instead.
+2. Set `GEOSVG_DATABASE` to the absolute path of the source database.
+3. Run the export command for the selected map.
 4. Check the figures in the player template against the exported data.
+
+| Map | Export command |
+| --- | --- |
+| North Sea | `python3 export.py /path/to/ne_50m_land.shp` |
+| Ohio, Naperville or ERGIS | `python3 export.py` |
+
+The North Sea source build needs the land file. The engine uses the published coastline during a database check. The [data checks](docs/CHECKS.md) list the comparisons.
 
 ## Build the silent Ohio film
 

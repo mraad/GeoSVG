@@ -1,6 +1,6 @@
-# What a map can hide in 42 seconds
+# What an Oil Production Map Hid About Missing Data
 
-<img src="images/projects.png" width="800" alt="Four GeoSVG maps show crash locations in Ohio, wells in the North Sea region, pipe risk in Naperville and overlapping leases in ERGIS.">
+<img src="images/projects.png" width="640" alt="Four GeoSVG maps show crash locations in Ohio, wells in the North Sea region, pipe risk in Naperville and overlapping leases in ERGIS.">
 
 <p><a href="https://mraad.github.io/GeoSVG/">Watch all five films and explore the four interactive maps</a></p>
 
@@ -14,13 +14,11 @@ Three wells had a reported oil value in 2023. Eight had one in 2025. When I kept
 
 That frame comes from the last of four short films I made about geographic data. It also explains why I made them. I wanted a map that could show the viewer how to check a conclusion.
 
-## What I did in half an hour of brainstorming
+## How I selected the four questions
 
-I started with four datasets, a copy of [Qwen-SVG](https://github.com/QwenLM/Qwen-SVG) and no clear plan for a demo. I spent about half an hour brainstorming with GPT Astra 6.3. We settled on a question for each dataset and a short sequence of scenes to answer it.
+I started with four datasets and a copy of [Qwen-SVG](https://github.com/QwenLM/Qwen-SVG). I spent about half an hour planning the scenes with GPT Astra 6.3. Each scene had one task. The first scene showed a pattern. A later scene tested the first impression.
 
-I found GPT Astra 6.3 impressive. What caught my attention was how polished the story-map narrative became once we gave each scene a specific job. In one scene, the viewer sees a pattern. In the next, a change to the map tests the first impression.
-
-I built [GeoSVG](https://github.com/mraad/GeoSVG) from that idea. The fork contains four interactive story maps and five films. The extra film is the first version of the Ohio map. I kept it because it shows how the experiment changed.
+I built [GeoSVG](https://github.com/mraad/GeoSVG) to test this approach. The gallery has four interactive maps and five films. I kept the first Ohio film for comparison.
 
 ## Ohio | What does a crash count measure?
 
@@ -98,15 +96,18 @@ The audio player supplies the clock. When I move to a different point in the mus
 
 I gave the larger model more control over the presentation. I also changed the script, the timing and the sound. The two Ohio films show what I changed. They cannot tell me how much of the difference came from model size alone.
 
+## What happened when I tested both models
+
+I asked each model to place four facts in the correct chapters for each map. The smaller model passed two cases. The larger model passed three. Both put the Naperville survey fact on the pipe network map.
+
+The renderer now checks the fact ID for each chapter. It rejects a plan when the fact and the layer disagree. The [test report](https://github.com/mraad/GeoSVG/tree/main/benchmark) includes the eight drafts.
+
 ## Try the experiment
 
-1. Open the [GeoSVG fork](https://github.com/mraad/GeoSVG).
-2. Select the ERGIS HTML file.
-3. Select **Download raw file**.
-4. Open the saved file in a browser.
-5. Select **Oil volumes**.
-6. Expand the table below the player.
+1. Open the [ERGIS map](https://mraad.github.io/GeoSVG/ergis/ergis.html).
+2. Select **Oil volumes**.
+3. Expand the table below the player.
+4. Count the filled cells for 2023.
+5. Repeat the count for 2025.
 
-Count the filled cells for 2023. Then count them for 2025.
-
-That is the part of the project I want to keep. A viewer can pause a polished story, inspect the numbers and ask a better question.
+The chart shows the change in the total. The table shows which wells contributed to that change.

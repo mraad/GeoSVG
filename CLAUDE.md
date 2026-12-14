@@ -10,7 +10,18 @@ UPSTREAM.md and README.zh-CN.md contain the original project overview in English
 
 The GeoSVG films use Qwen3 models, SVG, JavaScript and synthesized music. The upstream Qwen-SVG weights, training code and audio decoder are not included.
 
-## Concepts used in the README
+## Change a GeoSVG map
+
+- Read docs/ENGINE.md before changing the generator. Read docs/CHECKS.md before changing a claim.
+- Keep the template, published HTML, reviewed direction and fact order consistent. The engine checks the template against the published HTML.
+- Keep source databases and generated local files out of Git. Use output/ for local results.
+- Run .venv/bin/python -m unittest -v after a code change.
+- Run .venv/bin/python smoke.py after a player change.
+- Run .venv/bin/python -m benchmark.report after a plan change.
+- Keep the original model drafts. Record new model results separately.
+- Follow the remote host and storage instructions from the workspace owner. A local test must use saved model output.
+
+## Concepts in the upstream guide
 
 Qwen-SVG writes every modality as SVG code:
 
