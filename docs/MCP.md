@@ -50,6 +50,25 @@ The example uses a client that accepts `mcpServers` JSON. Other clients can use 
 
 The duration is optional. The default is 40 seconds. The valid range is 32 to 48 seconds. Each call uses a unique file name. The client cannot supply an output path, a database path, executable code or SQL through the tool arguments.
 
+## Require a grid proof
+
+Set `GEOSVG_POINTS` to the [demonstration database](LEAN.md#run-the-pilot). The server process needs Lean on its path.
+
+1. Send `{"prompt":"Which cell has the most records?","table":"sites","prove":true}` to `create_story`.
+2. Check the response for `"proof":"lean-peak-share"`.
+3. Open the returned HTML file.
+4. Follow the [download procedure](LEAN.md#make-a-map-with-a-required-proof).
+
+For a [spatial proof](LEAN.md#check-the-spatial-assignment), send `{"prompt":"Which cell has the most records?","table":"sites","prove_spatial":true}` to `create_story`. Check for `"proof":"lean-spatial-peak-share"`. Use a closed local DuckDB file. Save `snapshot_sha256` from the response for the [snapshot check](LEAN.md#match-a-proof-to-a-duckdb-file). The download includes ID ranks and relative positions for up to 64 valid rows. Use the aggregate option when these details must stay out of the proof.
+
+## Request a live plan
+
+1. Start the [Qwen4 tunnel](LIVE.md#make-the-film) on the host that runs GeoSVG.
+2. Send `{"prompt":"Naperville pipe risk","live":true}` to `create_story`.
+3. Check [the planner status](ENGINE.md#check-a-live-plan) before you use the output.
+
+Add `"high_reasoning":true` for a complex spatial relationship. This option requires `"live":true`. Leave `qwen4_low` off for a live request. The [pitch command](LIVE.md#ask-for-a-story-suggestion) is a separate CLI experiment.
+
 ## Use a saved Qwen4 plan
 
 Send `{"prompt":"Naperville","qwen4_low":true}` to `create_story`. The response identifies the planner as `saved-qwen4-low`. This option uses a [saved 40-second plan](ENGINE.md#use-a-saved-qwen4-plan). Omit the option to keep the standard planner.

@@ -26,6 +26,11 @@ The number of reporting wells increased from three to eight. The total for the s
 | Check a fact against the map | [Data checks](docs/CHECKS.md) |
 | Count unique IDs in a new point database | [Fifth case](docs/POINTS.md) |
 | Discover a point table and narrate a map | [GeoCowork, live Qwen4 and visual checks](docs/LIVE.md) |
+| Prove the grid assignment and unique ID count | [Spatial proof and worked example](docs/LEAN.md#check-the-spatial-assignment) |
+| Match a downloaded proof to the source file | [DuckDB snapshot check](docs/LEAN.md#match-a-proof-to-a-duckdb-file) |
+| Review code simplifications and their risks | [Code audit](docs/AUDIT.md) |
+| Check a peak, percentage and majority with Lean | [Downloadable proof example](docs/LEAN.md#make-a-map-with-a-required-proof) |
+| Check live reliability and suggest a story | [Warmed trials and new point tables](benchmark/RELIABILITY.md) |
 | Test Qwen4 planning and caption review | [Results and reproduction steps](benchmark/QWEN4.md) |
 | Compare the two Qwen3 models | [Experiment and raw results](benchmark/README.md) |
 | Create a map from a local GIS agent | [Model Context Protocol](docs/MCP.md) |
@@ -58,6 +63,8 @@ Use Python 3.13 for the tested configuration. Run these commands from the reposi
 The default planner matches topic words to a map. It gives the selected chapters more time when the duration permits. The planner uses the published layers and reviewed facts. You can also supply a model plan. The [plan check](docs/ENGINE.md#supply-a-plan) rejects an incorrect fact ID before the renderer starts.
 
 The four published maps work without a database or a GPU. The point analysis requires a local database. The repository excludes the source databases.
+
+Use `--live` for Qwen4 BF16 with low reasoning. A rejected plan gets one retry. Check the response for `offline-fallback` before you credit a model result. Use [the story suggestion procedure](docs/LIVE.md#ask-for-a-story-suggestion) for a point table.
 
 To replay a checked Qwen4 plan, add `--qwen4-low` to a 40-second request. See the [offline example](docs/ENGINE.md#use-a-saved-qwen4-plan) and the [model comparison](benchmark/QWEN4.md).
 

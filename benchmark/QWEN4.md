@@ -6,6 +6,8 @@
 
 Run `.venv/bin/python -m geosvg generate --prompt Naperville --qwen4-low --output output/naperville-low.html` from the repository root. The [engine guide](../docs/ENGINE.md#use-a-saved-qwen4-plan) lists the input limits.
 
+See the [structured repeat](RELIABILITY.md) for the later live test. The results below describe the original unconstrained requests.
+
 ## Recommendation
 
 Use **Qwen4 BF16 with low reasoning** for the next planning trial. Keep the plan validator and a human reviewer. Low and high reasoning produced the correct fact order for all five cases. Low reasoning used 2,460 completion tokens. High reasoning used 3,521. Each configuration had one trial per case.

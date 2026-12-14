@@ -40,14 +40,18 @@ async def cowork_query(sql):
 def query(database, sql):
     if database == "geocowork":
         return asyncio.run(cowork_query(sql))
+    with local_connection(database) as db:
+        return db.execute(sql).fetchall()
+
+
+def local_connection(database):
     if not database or not Path(database).is_file():
         raise ValueError("Supply a local DuckDB file or select GeoCowork.")
-    with duckdb.connect(
+    return duckdb.connect(
         str(Path(database).resolve()),
         read_only=True,
         config={"enable_external_access": False},
-    ) as db:
-        return db.execute(sql).fetchall()
+    )
 
 
 def discover(database):

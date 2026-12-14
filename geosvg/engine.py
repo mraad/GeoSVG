@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 from .checks import check
-from .plans import saved_low
+from .plans import request_plan, saved_low
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "ohio/v2"
@@ -32,16 +32,20 @@ def select(prompt, case=None):
     named = [k for k in FACTS if k in words.replace(" ", "")]
     if named and case and named != [case]:
         raise ValueError("The question and the selected dataset disagree.")
+
+    def matches(term):
+        # Keep oilfield and oil-based, but exclude soil.
+        return re.search(r"\boil", words) if term == "oil" else term in words
+
     choices = (
         [case]
         if case
-        else named
-        or [k for k, terms in TOPICS.items() if any(t in words for t in terms)]
+        else named or [k for k, terms in TOPICS.items() if any(map(matches, terms))]
     )
     if len(choices) != 1 or choices[0] not in TOPICS:
         raise ValueError("Name one dataset or select a supported topic.")
     case = choices[0]
-    focus = [i for i, term in enumerate(TOPICS[case]) if term in words]
+    focus = [i for i, term in enumerate(TOPICS[case]) if matches(term)]
     if not focus and not named and case != "points":
         raise ValueError("Ask about " + ", ".join(TOPICS[case]))
     return case, focus
@@ -50,7 +54,7 @@ def select(prompt, case=None):
 def validate(plan, facts, duration):
     if not isinstance(plan, list) or len(plan) != 4:
         raise ValueError("Supply four shots.")
-    for item, key in zip(plan, facts["claims"]):
+    for item, key in zip(plan, facts["claims"], strict=True):
         if (
             not isinstance(item, dict)
             or set(item) != {"fact", "seconds", "chord"}
@@ -84,7 +88,7 @@ def direct(facts, shots, focus, duration):
         seconds[i] += 1
     return [
         {"fact": k, "seconds": t, "chord": s["chord"]}
-        for k, t, s in zip(facts["claims"], seconds, shots)
+        for k, t, s in zip(facts["claims"], seconds, shots, strict=True)
     ]
 
 
@@ -142,6 +146,28 @@ def package(template, data, audio):
     )
 
 
+def live_plan(facts, question, duration, effort):
+    errors = []
+    for attempt in (1, 2):
+        try:
+            plan = request_plan(
+                facts, question, duration, effort, errors[-1] if errors else ""
+            )
+            validate(plan, facts, duration)
+        except ValueError as error:
+            errors.append(str(error))
+        except (OSError, RuntimeError) as error:
+            errors.append(f"Model request failed ({type(error).__name__}).")
+            break
+        else:
+            return plan, {
+                "planner": f"live-qwen4-{effort}",
+                "attempts": attempt,
+                "errors": errors,
+            }
+    return None, {"planner": "offline-fallback", "attempts": attempt, "errors": errors}
+
+
 def generate(
     prompt,
     output,
@@ -154,13 +180,23 @@ def generate(
     qwen4_low=False,
     table=None,
     live=False,
+    high_reasoning=False,
     narrate=False,
+    prove=False,
+    prove_spatial=False,
 ):
     if type(duration) is not int or not 32 <= duration <= 48:
         raise ValueError("Use 32 to 48 seconds.")
+    if high_reasoning and not live:
+        raise ValueError("High reasoning requires live planning.")
     if table and case not in (None, "points"):
         raise ValueError("Select a table only for points.")
     case, focus = select(prompt, "points" if table else case)
+    prove = prove or prove_spatial
+    if prove and case != "points":
+        raise ValueError("Lean proofs are available for point tables only.")
+    if prove and qwen4_low:
+        raise ValueError("The saved Qwen4 point plan cannot use grid proofs.")
     output = Path(output)
     if output.suffix != ".html":
         raise ValueError("Use an HTML output path.")
@@ -171,7 +207,7 @@ def generate(
     if case == "points":
         from .points import analyze
 
-        facts, data = analyze(database, table)
+        facts, data = analyze(database, table, prove=prove, spatial=prove_spatial)
         template = Path(__file__).with_name("points.html").read_text()
     else:
         facts = FACTS[case]
@@ -179,24 +215,14 @@ def generate(
         check(case, data, facts)
         if database:
             verify_database(case, database, data)
+    metadata = {}
     if live:
-        from benchmark.prompt import complete, planning_prompt
-
-        from .plans import decode
-
         if qwen4_low or plan is not None:
             raise ValueError("Select one planner.")
-        content = planning_prompt(dict(facts, question=prompt), duration)
-        choice = complete(content, "low")["choices"][0]
-        plan = decode(
-            {
-                "draft": choice["message"]["content"] or "",
-                "finish": choice["finish_reason"],
-            },
-            unwrap=True,
-        )
+        effort = "high" if high_reasoning else "low"
+        plan, metadata = live_plan(facts, prompt, duration, effort)
         if plan is None:
-            raise ValueError("Empty live plan.")
+            plan = direct(facts, data["shots"], focus, duration)
     elif qwen4_low:
         if plan is not None or duration != 40:
             raise ValueError(
@@ -206,7 +232,7 @@ def generate(
     elif plan is None:
         plan = direct(facts, data["shots"], focus, duration)
     validate(plan, facts, duration)
-    for shot, item, layer in zip(data["shots"], plan, facts["layers"]):
+    for shot, item, layer in zip(data["shots"], plan, facts["layers"], strict=True):
         shot.update(item, layer=layer, caption=facts["claims"][item["fact"]])
     data["source"] = facts["source"]
     with tempfile.TemporaryDirectory() as tmp:
@@ -233,7 +259,13 @@ def generate(
         "case": case,
         "file": str(output.resolve()),
         **({"planner": "saved-qwen4-low"} if qwen4_low else {}),
-        **({"planner": "live-qwen4-low"} if live else {}),
+        **metadata,
+        **({"snapshot_sha256": data["proof"]["snapshot"]} if prove_spatial else {}),
+        **(
+            {"proof": "lean-spatial-peak-share" if prove_spatial else "lean-peak-share"}
+            if prove
+            else {}
+        ),
         "source": facts["source"],
         "shots": data["shots"],
     }

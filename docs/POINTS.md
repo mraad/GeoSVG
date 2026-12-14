@@ -24,6 +24,16 @@ The query groups the rows by ID. It excludes rows with invalid positions from th
 
 The plot uses longitude and latitude on linear axes. Use geographic coordinates in degrees. A range check cannot confirm the coordinate reference system. Do not use the plot for a distance measurement. It does not wrap the map at the antimeridian.
 
+## Assign a point to a cell
+
+The query converts coordinates to DuckDB `DOUBLE` values. Python converts each stored value to its exact integer ratio. All denominators on one axis are powers of two. The largest denominator therefore gives a common scale. Subtract the minimum scaled value to get each offset. The maximum offset is the span.
+
+For each axis, the index is `min(3, (4 * offset) // span)`. The two slashes mean integer division. An internal edge belongs to the next cell. The upper endpoint belongs to the last cell. The grid requires a positive span on both axes. This rule applies to all point grids, including the story suggestion command.
+
+For example, a longitude just below 0.5 on a grid from −1 to 1 belongs in column C. The old subtraction could round the offset up to 1.5 and put the point in D. Integer offsets preserve the distinction between those stored values. They cannot restore precision lost before the conversion to `DOUBLE`. A display label can still round both values to the same text.
+
+See the [spatial check](LEAN.md#check-the-spatial-assignment) for the independent Lean calculation.
+
 ## Make a test database
 
 This small example uses invented values. It needs the Python packages from the [setup procedure](ENGINE.md#prepare-the-environment).

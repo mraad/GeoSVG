@@ -46,7 +46,7 @@ Use a dataset name to select a published map. Use a topic to select the chapter 
 | `ergis` | lease | company land | well links | oil |
 | `points` | records | coordinate | duplicate | unique |
 
-The planner converts the prompt to lower case. It matches parts of words. For example, “wells” alone does not select a case. “North Sea wells” selects the North Sea map. A name takes priority over a topic. A request for multiple named maps fails.
+The planner converts the prompt to lower case. Most topics match parts of words. The oil topic must start a word. “Oilfields” selects ERGIS. “Soil samples” does not. Use an explicit dataset name when the topic is ambiguous. For example, “wells” alone does not select a case. “North Sea wells” selects the North Sea map. A name takes priority over a topic. A request for multiple named maps fails.
 
 This is a limited natural-language interface. The planner cannot run a new spatial query from an arbitrary sentence. It does not interpret negation. Use a positive request. Inspect the selected case and chapter times in the JSON response.
 
@@ -79,7 +79,10 @@ The HTML file contains the SVG, the player code, the display data and the MP3 sc
 | `--duration` | Integer from 32 to 48 | Sets the total time in seconds. The default is 40. |
 | `--table` | Exact table name | Selects a [discovered point table](LIVE.md). |
 | `--geocowork` | No value | Reads the local GeoCowork MCP service. |
-| `--live` | No value | Requests a new Qwen4 plan through the tunnel. |
+| `--prove-spatial` | No value | Checks [ID counting and cell assignment](LEAN.md#check-the-spatial-assignment) plus the peak and share. Use a local DuckDB file with up to 64 valid rows. The proof includes relative positions. The response includes [the file hash](LEAN.md#match-a-proof-to-a-duckdb-file) in `snapshot_sha256`. |
+| `--prove` | No value | Requires a [Lean proof of the peak and share](LEAN.md#make-a-map-with-a-required-proof) for a point grid. |
+| `--live` | No value | Requests a new low-reasoning Qwen4 plan through the tunnel. |
+| `--high-reasoning` | No value | Selects high reasoning with `--live` for a complex relationship. |
 | `--narrate` | No value | Adds speech on macOS and subtitles to video. |
 | `--database` | Local DuckDB path | Checks a published case against its source or supplies a new point table. |
 | `--qwen4-low` | No value | Replays a saved 40-second Qwen4 plan. |
@@ -87,6 +90,32 @@ The HTML file contains the SVG, the player code, the display data and the MP3 sc
 | `--video` | No value | Creates an MP4 beside the HTML file. |
 
 The standard planner starts each shot at eight seconds. It assigns the remaining seconds one at a time. A selected topic has a two-second advantage. Each shot stops at 12 seconds. All shots have the same duration at the two limits.
+
+## Check a live plan
+
+1. Start the [remote server and tunnel](LIVE.md#make-the-film).
+2. Request a plan for a complex relationship.
+
+   ```sh
+   .venv/bin/python -m geosvg generate --live --high-reasoning \
+     --prompt "Naperville pipe risk and survey dates" --output output/survey.html
+   ```
+
+3. Read the `planner` value in the response.
+4. Check the `attempts` value.
+5. Read each entry in `errors`.
+
+| Planner | Meaning |
+| --- | --- |
+| `live-qwen4-low` | Qwen4 returned a valid plan with the standard live setting. |
+| `live-qwen4-high` | Qwen4 returned a valid plan with high reasoning. |
+| `offline-fallback` | The local planner assigned the time and music after a live failure. |
+
+The [request schema](../geosvg/plans.py) requires a JSON array of four items. Each item has a known fact ID, an integer duration and four integer notes. The schema lists the available IDs in alphabetical order. It does not supply their correct sequence. The local validator checks the layer order, duration total, note range and strict note order. It rejects extra fields. Live mode rejects Markdown fences. The saved plan reader still accepts one complete JSON fence for the original benchmark.
+
+The second request includes the failed check. The model must generate a complete replacement. A connection error or an HTTP failure selects the offline planner immediately. Two invalid responses also select it. The engine validates the offline plan before rendering. Invalid source data, an explicit invalid plan and a failed render still stop the command. The engine does not silently replace user plans.
+
+See the [measured results](../benchmark/RELIABILITY.md) for the difference between first attempts, retries and fallback.
 
 ## Use a saved Qwen4 plan
 
@@ -129,6 +158,10 @@ A shot is one timed chapter. Each shot refers to a fact in [facts.json](../geosv
 
 3. Compare the four captions with the claim list.
 4. Check the last chapter at 32 seconds.
+
+Omit `--plan` to use the standard planner. A file that contains JSON `null` stops generation. It cannot select the standard planner. The plan must have one item per claim. Rendering requires one layer and one shot per item. A mismatch stops generation before audio or output files are written.
+
+The saved Qwen4 point plan requires the USDA duplicate count and unique ID chapters. A proof requires grid chapters. The engine rejects `--qwen4-low` with either proof option before it reads the point table. Use the standard planner or `--live` for a grid proof.
 
 The validator accepts exactly four items. Each item has exactly three fields. The notes are whole MIDI numbers from 36 to 72. Each note must be higher than the previous note. The sum of the four durations must equal the requested duration. The engine rejects a free-text caption, a repeated ID or a fact in the wrong chapter.
 

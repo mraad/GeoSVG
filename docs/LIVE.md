@@ -33,6 +33,10 @@ A different grid can give a different result. A count depends on the area survey
 
 Discovery reads the main schema. It suggests three questions per table from the column names. Generation checks the rows. The checks can select a different chapter sequence if IDs repeat or a coordinate axis has no span. The engine supports the point analyses above. It cannot infer a survey boundary or join arbitrary tables.
 
+For example, discovery suggests a peak for the [sample table](../proof/demo.sql) because it has an `id` column. ID 5 occurs twice. Standard generation shows the repeated ID count. Use [the proof procedure](LEAN.md#check-the-spatial-assignment) for a grid that counts each ID once.
+
+The pitch command reuses occupied cells from point analysis. It sets all other counts to zero. If analysis supplied only positions, the command computes the grid from those positions. Both paths require a span on both axes.
+
 ## Use GeoCowork
 
 1. Start the trusted GeoCowork MCP server with the inventory database.
@@ -77,9 +81,29 @@ GeoSVG calls `run_query` on the loopback address at `/mcp/`. It sends a schema q
 6. Select **Inspect the counts**.
 7. Play `output/signs.mp4` with English subtitles enabled.
 
-Use `--database "$DB"` in place of `--geocowork` for a local file. Omit `--live` for offline planning. Live planning sends the question, layer names and claims to the model alias `geosvg`. Qwen4 selects durations and chords. The validator rejects unknown facts, extra text, incorrect totals and invalid notes. A failed live request stops generation.
+Use `--database "$DB"` in place of `--geocowork` for a local file. Omit `--live` for offline planning. Live planning sends the question, layer names and claims to the model alias `geosvg`. Qwen4 selects durations and chords. The validator rejects unknown facts, extra text, incorrect totals and invalid notes. Check the [planner status](ENGINE.md#check-a-live-plan) for a retry or offline fallback.
 
 Narration requires macOS with the Samantha voice. The mixer reads each caption at 165 words per minute. Speech starts half a second after each chapter starts. The mixer lowers the music level and checks the speech length. A silent or long clip stops the build. The player displays the caption. The MP4 also carries a selectable subtitle track.
+
+## Ask for a story suggestion
+
+Use this separate command when a grid comparison can help a reader. The command uses high reasoning. It sends 16 counts to the server. File names, table names, IDs and coordinates stay local. Counts can still reveal information about a small group. Check the data policy before you send them.
+
+1. Start the server and tunnel as described above.
+2. Request a suggestion for one discovered table.
+
+   ```sh
+   .venv/bin/python -m geosvg pitch --database "$DB" --table MUTCDSigns
+   ```
+
+3. Locate the reported cell on the grid.
+4. Check the proposed headline against the plot.
+5. Inspect the suggested follow-up check.
+6. Remove any claim that the source cannot support.
+
+Columns A through D run from west to east. Rows 1 through 4 run from south to north. A1 is the southwest corner. D4 is the northeast corner. The query counts each valid ID once. The command uses this grid even when the standard film shows repeated IDs. Both axes must have a positive span.
+
+The response includes `verified_peak` and a locally calculated `verified_headline`. The headline gives the share as a count out of all mapped IDs. It identifies ties. Use `unreviewed_draft` only as a writing suggestion. The model can select the correct cell and still describe a different corner of the map. The checker accepts any cell tied for the highest count. It also checks the exact count. A mismatch stops the command. A high count alone cannot establish density, risk, causation or a change over time. The command leaves the draft out of the player and narration. A failed suggestion has no offline replacement.
 
 ## Check the result
 
@@ -99,7 +123,7 @@ Narration requires macOS with the Samantha voice. The mixer reads each caption a
 4. Close the tunnel.
 5. Stop the server you started on gc6.
 
-Use trusted local players only. The checker reports clipped text, intersecting text boxes and low contrast against the base rectangle. It uses a ratio of 3 for text at least 24 pixels high and 4.5 for smaller text. It exits with a failure if a frame has no labels or a check reports a problem. It does not inspect every animation frame or the color under each label. Live review sends four screenshots and their captions. Model advice cannot modify the facts.
+Use trusted local players only. The checker reports clipped text, intersecting text boxes and low contrast against the full 1280 by 720 background rectangle. It uses the page background if no full rectangle exists. It skips rectangles inside clip paths. It uses a ratio of 3 for text at least 24 pixels high and 4.5 for smaller text. It exits with a failure if a frame has no labels or a check reports a problem. It does not inspect every animation frame or the color under each label. Live review sends four screenshots and their captions. Model advice cannot modify the facts.
 
 ## Sixth database trial
 
