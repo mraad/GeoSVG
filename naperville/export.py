@@ -1,10 +1,12 @@
 """Export anonymous local metre coordinates relative to the survey's flagged logger."""
 import json
+import os
 import subprocess
 from collections import Counter
 from pathlib import Path
 
 db = Path.home() / "Documents/ArcGIS/Projects/Naperville/Naperville/Naperville.duckdb"
+db = Path(os.environ.get("GEOSVG_DATABASE", db))
 
 def query(sql):
     projection = "st_transform(geometry,'EPSG:4326','EPSG:32616',always_xy:=true)"

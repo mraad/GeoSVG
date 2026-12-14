@@ -1,18 +1,65 @@
-# GeoSVG | Four maps that tell a story
+# GeoSVG
 
-**[Watch all five films and explore the interactive maps](https://mraad.github.io/GeoSVG/)**
+GeoSVG turns checked geographic data into an interactive map or a short film. Each map has four chapters. Each chapter shows a map layer and a related fact.
 
-[Ohio](https://mraad.github.io/GeoSVG/#ohio) · [North Sea](https://mraad.github.io/GeoSVG/#northsea) · [Naperville](https://mraad.github.io/GeoSVG/#naperville) · [ERGIS](https://mraad.github.io/GeoSVG/#ergis) · [Ohio original](https://mraad.github.io/GeoSVG/#original)
+[Open the gallery](https://mraad.github.io/GeoSVG/) · [Build a map](docs/ENGINE.md) · [Read the model results](benchmark/README.md) · [Connect an MCP client](docs/MCP.md)
 
-I spent half an hour brainstorming with GPT Astra 6.3. I started with four geographic datasets and one question. Could a map explain a finding in less than a minute?
+<img src="images/projects.png" width="640" alt="Four maps show Ohio crashes, North Sea wells, Naperville pipes and ERGIS leases.">
 
-I found GPT Astra 6.3 impressive. The most useful result was the polished story-map narrative. Each film starts with a question, shows the evidence on a map and ends with a limit on what the data can tell us.
+## Start with the oil comparison
 
-I built this fork of [Qwen-SVG](https://github.com/QwenLM/Qwen-SVG) to test that idea. It contains four interactive maps, five short films, four original scores and the code that produced them. Each map uses Scalable Vector Graphics (SVG). The browser draws the map, labels and charts from code.
+1. Open the [ERGIS map](https://mraad.github.io/GeoSVG/ergis/ergis.html).
+2. Select **Oil volumes**.
+3. Expand the table below the player.
+4. Count the wells with an oil value in 2023.
+5. Repeat the count for 2025.
+
+The number of reporting wells increased from three to eight. The total for the same three wells decreased. A change in the reporting group can change the result.
+
+## Choose a task
+
+| Task | Use this guide |
+| --- | --- |
+| Generate a scored HTML map from a question | [Engine instructions](docs/ENGINE.md) |
+| Record an MP4 file | [Video procedure](docs/ENGINE.md#make-a-film) |
+| Rebuild the original films from source data | [Source build](BUILD.md) |
+| Check a fact against the map | [Data checks](docs/CHECKS.md) |
+| Count unique IDs in a new point database | [Fifth case](docs/POINTS.md) |
+| Compare the two Qwen3 models | [Experiment and raw results](benchmark/README.md) |
+| Create a map from a local GIS agent | [Model Context Protocol](docs/MCP.md) |
+
+## Generate a map
+
+Use Python 3.13 for the tested configuration. Run these commands from the repository root.
+
+1. Create a virtual environment.
+
+   ```sh
+   python3.13 -m venv .venv
+   ```
+
+2. Install the dependencies.
+
+   ```sh
+   .venv/bin/python -m pip install -r requirements.txt
+   ```
+
+3. Generate a 45-second map.
+
+   ```sh
+   .venv/bin/python -m geosvg generate --prompt "Show North Sea exploration and highlight missing dates" --duration 45 --output output/history.html
+   ```
+
+4. Open `output/history.html` in a browser.
+5. Select **Play**.
+
+The default planner matches topic words to a map. It gives the selected chapters more time when the duration permits. The planner uses the published layers and reviewed facts. You can also supply a model plan. The [plan check](docs/ENGINE.md#supply-a-plan) rejects an incorrect fact ID before the renderer starts.
+
+The four published maps work without a database or a GPU. The point analysis requires a local database. The repository excludes the source databases.
 
 ## Articles and documentation
 
-- [What a map can hide in 42 seconds](https://thunderheadxpler.blogspot.com/2026/12/what-map-can-hide-in-42-seconds.html) · [Article source](blog-draft/README.md) · [Offline HTML](blog-draft/index.html)
+- [What an Oil Production Map Hid About Missing Data](https://thunderheadxpler.blogspot.com/2026/12/what-map-can-hide-in-42-seconds.html) · [Article source](blog-draft/README.md) · [Offline HTML](blog-draft/index.html)
 - [LinkedIn post](blog-draft/LinkedIn.md) · [Project research log](BLOG-QUESTIONS.md) · [Project checklist](TODO.md)
 - [Qwen-SVG technical guide](docs/index.html) · [GeoSVG build notes](BUILD.md)
 
@@ -31,6 +78,24 @@ The player works offline. A chapter button moves the map and the music to the sa
 | North Sea | Which wells disappear from a timeline? | [HTML](northsea/northsea.html) | [38 s](northsea/northsea.mp4) |
 | Naperville | What did the survey team know that day? | [HTML](naperville/naperville.html) | [38 s](naperville/naperville.mp4) |
 | ERGIS | Did the same wells report oil each year? | [HTML](ergis/ergis.html) | [42 s](ergis/ergis.mp4) |
+
+## ERGIS | Count each well once
+
+<img src="images/ergis.png" width="640" alt="Reported oil totals rise as more wells report. The totals for the same three wells fall over the same period.">
+
+This workshop scenario uses simulated lease dates in Montana and North Dakota. Seventeen competitor lease IDs fall within 5 kilometres of company land. They link to eight wells. Eleven lease IDs refer to the same well.
+
+A direct join would count that well’s oil eleven times. I selected the unique well IDs before I summed annual production. The table shows a second problem. The set of wells changes each year.
+
+| Year | Wells with an oil value | Total for all reporting wells | Total for the same three wells |
+| --- | ---: | ---: | ---: |
+| 2023 | 3 | 46,672 | 46,672 |
+| 2024 | 5 | 307,994 | 38,376 |
+| 2025 | 8 | 608,847 | 32,781 |
+
+The source does not specify volume units. The 2025 records may cover only part of the year. The offline player includes a table of lease IDs and well links.
+
+[Analysis notes and score](ergis/README.md)
 
 ## Ohio | Count crashes on each road
 
@@ -61,24 +126,6 @@ On 17 June 2025, one of seven leak loggers recorded “Leak Present”. Nine pip
 Five break reports fell within 250 metres. All five were from July 2026. An analyst working on the survey date could not have used those reports. The source of the signal remains unknown.
 
 [Survey notes and score](naperville/README.md)
-
-## ERGIS | Count each well once
-
-<img src="images/ergis.png" width="640" alt="Reported oil totals rise as more wells report. The totals for the same three wells fall over the same period.">
-
-This workshop scenario uses simulated lease dates in Montana and North Dakota. Seventeen competitor lease IDs fall within 5 kilometres of company land. They link to eight wells. Eleven lease IDs refer to the same well.
-
-A direct join would count that well’s oil eleven times. I selected the unique well IDs before I summed annual production. The table shows a second problem. The set of wells changes each year.
-
-| Year | Wells with an oil value | Total for all reporting wells | Total for the same three wells |
-| --- | ---: | ---: | ---: |
-| 2023 | 3 | 46,672 | 46,672 |
-| 2024 | 5 | 307,994 | 38,376 |
-| 2025 | 8 | 608,847 | 32,781 |
-
-The source does not specify volume units. The 2025 records may cover only part of the year. The offline player includes a table of lease IDs and well links.
-
-[Analysis notes and score](ergis/README.md)
 
 ## How the software works
 

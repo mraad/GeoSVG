@@ -1,11 +1,13 @@
 """Extract projected paths and counts. Supply the Natural Earth 50m land shapefile."""
 import json
+import os
 import math
 import subprocess
 import sys
 from pathlib import Path
 
 db = Path.home() / "Documents/ArcGIS/Projects/NorthSea/NorthSea.ddb"
+db = Path(os.environ.get("GEOSVG_DATABASE", db))
 
 def query(sql):
     return json.loads(subprocess.check_output(["duckdb","-readonly",str(db),"-json",
@@ -28,8 +30,12 @@ def path(g):
     return "".join("M"+" ".join("%s,%s"%tuple(project(*pt)) for pt in line)
                    + ("Z" if "Polygon" in kind else "") for line in coords)
 
-landfile = str(Path(sys.argv[1]).resolve(strict=True)).replace("'","''")
-land = query(f"""select st_asgeojson(st_simplify(st_intersection(geom,box),0.018)) as g
+land = []
+if sys.argv[1:] != ["--check-only"]:
+    if len(sys.argv)!=2:
+        raise ValueError("Supply the Natural Earth land shapefile.")
+    landfile = str(Path(sys.argv[1]).resolve(strict=True)).replace("'","''")
+    land = query(f"""select st_asgeojson(st_simplify(st_intersection(geom,box),0.018)) as g
 from st_read('{landfile}'), (select st_makeenvelope(-45,35,70,84) as box)
 where st_intersects(geom,box)""")
 wells = query("""select objectid,year(entry_date) as yr,country,st_x(geometry) as x,st_y(geometry) as y
@@ -55,10 +61,14 @@ assert len(wells)==9299 and len(years["unknown"])==1966
 assert sum(w["yr"] is None and w["country"]=="NL" for w in wells)==1910
 assert sum(len(years[str(y)]) for y in range(1980,1990))==1999
 assert len(fields)==1684 and len(pipes)==73 and sum(p["medium"]=="Gas" for p in pipes)==52
-layers = dict(land="".join(path(r["g"]) for r in land),years=years,focus=focus,
+layers = dict(years=years,focus=focus,
               fields="".join(path(r["g"]) for r in fields),
               sleipner=next(path(r["g"]) for r in fields if r["OBJECTID"]==links[0]["field_id"]),
               nearby=[path(r["g"]) for l in links for r in pipes if r["OBJECTID"]==l["line_id"]])
+if land:
+    layers["land"]="".join(path(r["g"]) for r in land)
+elif sys.argv[1:] != ["--check-only"]:
+    raise ValueError("No land polygons intersect the map.")
 for gas,key in [(True,"gas"),(False,"other")]:
     layers[key]="".join(path(r["g"]) for r in pipes if (r["medium"]=="Gas")==gas)
 Path("display.json").write_text(json.dumps(layers,separators=(",",":")))

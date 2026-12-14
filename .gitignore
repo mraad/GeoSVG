@@ -5,3 +5,6 @@ __pycache__/
 *.gdb/
 .env
 .DS_Store
+
+.venv/
+output/

@@ -1,10 +1,12 @@
 """Check the workshop snapshot and extract only the regional display data."""
 import json
+import os
 import subprocess
 from collections import Counter
 from pathlib import Path
 
 db = Path.home() / "Documents/ArcGIS/Projects/ERGIS/ERGIS.ddb"
+db = Path(os.environ.get("GEOSVG_DATABASE", db))
 setup = """
 load spatial;
 create temp macro utm(shape) as st_transform(shape,'EPSG:4326','EPSG:32613',always_xy:=true);
