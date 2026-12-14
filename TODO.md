@@ -14,10 +14,34 @@
 - [x] Run the [two-model comparison](benchmark/README.md) on four maps.
 - [x] Test the [stdio MCP tool](docs/MCP.md) with a client.
 - [x] Test a [fifth database](docs/POINTS.md) with repeated site IDs.
-
-## Open items
-
-- [ ] Obtain redistribution terms for each source snapshot before releasing source records or new location data.
 - [x] Test a [sixth database](docs/LIVE.md) through GeoCowork with expanded column rules.
-- [ ] Repeat the model comparison with a warm-up run and multiple trials.
-- [ ] Ask independent reviewers to score caption clarity and scene order.
+- [x] Validate a live Qwen4 plan against the four chapter facts.
+- [x] Verify the 45-second narrated film and its English subtitle track.
+- [x] Check all four sign map frames for label overlap, clipping and contrast.
+- [x] Resolve the visual review discrepancy with an independent SQL count.
+
+## 1. Repeat the planning benchmark
+
+- [x] Preserve the [original single-pass results](benchmark/README.md).
+- [x] Add an optional warm-up to the [Qwen3 runner](benchmark/run.py).
+- [x] Complete two measured passes per model after warm-up.
+- [x] Validate all 16 measured plans against the same four cases.
+- [x] Compare timing, memory and failure patterns with the [original run](benchmark/README.md#repeat-with-a-warm-up).
+
+## 2. Review the films with people
+
+- [x] Prepare an [independent scoring form](docs/REVIEW.md) for caption clarity and scene order.
+- [x] Decode the four gallery films and verify the audio tracks and durations against the form.
+- [ ] Identify two independent reviewers.
+- [ ] Invite the reviewers after approval.
+- [ ] Collect separate scores for each of the four films.
+- [ ] Compare the viewers’ conclusions with the [source checks](docs/CHECKS.md).
+- [ ] Retest scenes that caused a misunderstanding.
+
+## 3. Check permissions before releasing new location data
+
+- [x] Inventory all six sources in the [snapshot register](docs/SOURCES.md).
+- [ ] Match the source versions to their original deliveries.
+- [ ] Obtain redistribution terms for each snapshot.
+- [ ] Record attribution and permitted output types for each source.
+- [ ] Inspect the embedded data in each proposed release.
