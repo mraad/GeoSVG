@@ -35,10 +35,15 @@ parser.add_argument(
     action="store_true",
     help="Require a Lean proof of the point grid peak and share.",
 )
+parser.add_argument(
+    "--prove-spatial",
+    action="store_true",
+    help="Check unique IDs and grid assignment. Includes ID ranks and relative coordinates for up to 64 valid local rows.",
+)
 parser.add_argument("--video", action="store_true")
 args = parser.parse_args()
 try:
-    if args.prove and args.command != "generate":
+    if (args.prove or args.prove_spatial) and args.command != "generate":
         parser.error("Use --prove with generate.")
     if args.command == "pitch":
         from .pitch import pitch
@@ -68,6 +73,7 @@ try:
                 high_reasoning=args.high_reasoning,
                 narrate=args.narrate,
                 prove=args.prove,
+                prove_spatial=args.prove_spatial,
                 table=args.table,
             ),
             indent=2,

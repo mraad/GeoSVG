@@ -179,6 +179,7 @@ def generate(
     high_reasoning=False,
     narrate=False,
     prove=False,
+    prove_spatial=False,
 ):
     if type(duration) is not int or not 32 <= duration <= 48:
         raise ValueError("Use 32 to 48 seconds.")
@@ -187,6 +188,7 @@ def generate(
     if table and case not in (None, "points"):
         raise ValueError("Select a table only for points.")
     case, focus = select(prompt, "points" if table else case)
+    prove = prove or prove_spatial
     if prove and case != "points":
         raise ValueError("Lean proofs are available for point tables only.")
     output = Path(output)
@@ -199,7 +201,7 @@ def generate(
     if case == "points":
         from .points import analyze
 
-        facts, data = analyze(database, table, prove=prove)
+        facts, data = analyze(database, table, prove=prove, spatial=prove_spatial)
         template = Path(__file__).with_name("points.html").read_text()
     else:
         facts = FACTS[case]
@@ -252,7 +254,11 @@ def generate(
         "file": str(output.resolve()),
         **({"planner": "saved-qwen4-low"} if qwen4_low else {}),
         **metadata,
-        **({"proof": "lean-peak-share"} if prove else {}),
+        **(
+            {"proof": "lean-spatial-peak-share" if prove_spatial else "lean-peak-share"}
+            if prove
+            else {}
+        ),
         "source": facts["source"],
         "shots": data["shots"],
     }

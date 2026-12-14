@@ -4,7 +4,7 @@
 
 ## Decision
 
-Use `--prove` to require a checked peak and percentage in a point map. Without this flag, GeoSVG keeps its existing Python checks. The proof uses no model and needs no database extension. The [standalone exercise](#run-the-pilot) still checks a peak without building a map.
+Use `--prove` to require a checked peak and percentage in a point map. Use `--prove-spatial` to check the exported rows as well. Without either flag, GeoSVG uses Python checks. The proof uses no model and needs no database extension. The [standalone exercise](#run-the-pilot) still checks a peak without building a map.
 
 A proof here answers one narrow question. **Given these 16 counts, are the peak, tie status, total, rounded percentage and majority claim correct?**
 
@@ -14,7 +14,7 @@ A proof here answers one narrow question. **Given these 16 counts, are the peak,
 | Python check | Whether a proposed cell and count match the computed grid | You trust the running code. There is no separate proof file. |
 | Second SQL query | Whether another calculation agrees with the first | Two queries can share the same wrong assumption. |
 | Lean proof for one export | Whether a precise claim follows from the supplied numbers | You need Lean and a new check for each changed input. |
-| Lean proof for an algorithm | Whether a specified rule works for every input that meets its assumptions | You must also show how the running code implements the rule. This is future work. |
+| Lean proof for an algorithm | Whether a specified rule works for every input that meets its assumptions | You must also show how the running code implements the rule. The [spatial model](../proof/Spatial.lean) covers the counting and boundary rules. |
 
 For a simple maximum, the Python check is usually sufficient. Lean adds value when a second person needs to inspect the exact rule and replay the proof without the database. If the concern is missing records, start with the source audit and a second query.
 
@@ -166,12 +166,80 @@ The sample run produced a 45-second film with 900 frames. Lean 4.36.0 accepted b
 
 The [browser test](../smoke.py) checked the SVG text against the last chapter caption and the download against the displayed source. A separate check extracted the four MP4 subtitles and matched the last one to the claim. The static label check reported no overlap, clipping or low contrast in the four sample frames.
 
+## Check the spatial assignment
+
+Use this option for a small local DuckDB table. It includes the aggregate checks. The first release accepts up to 64 valid rows before it removes repeated IDs. This is a limit of the integration. The general Lean theorems have no row limit. The concrete check compares pairs of rows, so the work grows quickly with the input size.
+
+**Check the data policy before sharing the download.** The spatial file contains a numerical rank for each ID and two relative coordinates per valid row. A rank replaces the original ID value. Repeated ranks and spatial patterns remain visible. Use `--prove` if the proof must contain only aggregate evidence. Both HTML players contain map coordinates.
+
+1. Create the sample database from [steps 1 through 4](#run-the-pilot).
+2. Generate a map with a required spatial check.
+
+   ```sh
+   .venv/bin/python -m geosvg generate --database output/peak-demo/demo.ddb \
+     --table sites --prompt "Which cell has the most records?" \
+     --prove-spatial --output output/peak-demo/spatial.html
+   ```
+
+3. Check the response for `"proof": "lean-spatial-peak-share"`.
+4. Open `output/peak-demo/spatial.html`.
+5. Expand **Check ID counting, grid assignment and share**.
+6. Download the Lean file.
+7. Inspect the exported rows.
+8. Run Lean on the downloaded file.
+
+   ```sh
+   lean GeoSVG.lean
+   ```
+
+9. Check the report for `assignment` as well as `headline` and `share`.
+10. Run the optional tests.
+
+    ```sh
+    .venv/bin/python -m unittest proof.test_spatial proof.test_peak -v
+    ```
+
+An unsupported source, too many rows or a failed proof stops generation. The command never downgrades a requested spatial check to an aggregate check.
+
+### Read the sample proof
+
+DuckDB assigns the same rank to equal valid IDs before grouping. The same query returns the grouped counts and the valid rows for each group. Python converts each coordinate to an [exact integer offset](POINTS.md#assign-a-point-to-a-cell). The Lean file lists triples in the order ID rank, horizontal offset, vertical offset.
+
+```lean
+def exported : List Site := [(1, 0, 0), (2, 1, 1), (3, 2, 2),
+                             (4, 3, 3), (5, 4, 4), (5, 4, 4)]
+```
+
+Rank 5 occurs twice at the same location. Both rank 4 and rank 5 belong to D4. Lean keeps one record per rank. It finds five distinct ranks and two IDs in D4. Two different IDs at one location also count separately.
+
+| Lean theorem | What it establishes |
+| --- | --- |
+| `band_unique` | On a positive span, an offset in range belongs to exactly one interval. The rightmost interval includes the upper endpoint. |
+| `slot_bound` | Each pair of axis indices produces a cell index from 0 through 15. |
+| `one_per_id` | A rank in the input appears once in the retained list. An absent rank appears zero times. |
+| `conserved` | The sum of all 16 counts equals the length of the retained list. |
+| `assignment` | The supplied extents fit the exported rows. Equal ranks have equal positions. The independently computed total and every cell match the map data. |
+
+The first four theorems apply to the [Lean model](../proof/Spatial.lean). The last theorem checks the particular export. Python uses integer division. Lean compares four times the offset with the three internal edges. The same grid feeds the peak and share checks.
+
+### Results and cost
+
+The [boundary test](../proof/test_spatial.py) used both endpoints and the values immediately below, on and above each of three internal edges. A separate DuckDB query used explicit comparisons. All eleven cases agreed with Python and Lean. Lean rejected four altered inputs. The changes split one ID, moved a repeated ID, removed an extent endpoint or moved a point across an internal edge. A repeat comparison on the ten earlier tables found no changes in their 160 counts.
+
+The local timing test used 64 distinct IDs. It measured the point analysis with a new Lean process for each proof. It excluded rendering and audio. The table gives the median of three runs after one warm-up per mode.
+
+| Mode | Seconds | Maintenance considerations |
+| --- | ---: | --- |
+| Python | 0.018 | Keep the grid and query tests. |
+| Aggregate proof | 0.252 | Maintain the Lean arithmetic definitions and claim exporter. |
+| Spatial proof | 0.649 | Also maintain the rank export, exact coordinate conversion and Lean grid model. |
+
+Use Python for exploration. Use the aggregate proof for a share claim on a large table. Select the spatial proof for a small example when a reviewer needs to check how the count was obtained.
+
 ## What still needs evidence
 
-Lean sees a list of natural numbers. It cannot tell which database produced the list. It does not check the SQL, the ID rule, floating-point boundaries, the cell names or the rendered text. A consistently wrong export can pass every check above.
+Lean checks the inputs in the file. It cannot authenticate the database snapshot, inspect missing records or verify the SQL filter. It trusts DuckDB to preserve ID equality in the ranks. It trusts Python to convert stored coordinates to integer offsets. Cell names and rendered text remain outside the theorem. A consistently wrong export can pass these checks.
 
 The downloadable Lean file includes SHA-256 hashes of the SQL text and ordered point export. The latter uses compact Python JSON for the list of longitude, latitude and valid row count triples. These comments identify the inputs used by the bridge. Lean does not authenticate them. The file contains all 16 counts. The HTML also contains positions. Keep both private when the data require it.
 
 For a release, record the source database version and grid extent. Archive the query and map with the proof. A proof file cannot detect a later edit to a subtitle or a map. Repeat the browser check after any change to the displayed claim.
-
-For a later algorithm proof, start with integer coordinates and an explicit edge rule. Assign an internal boundary to its east or north cell. Include the outer maximum in the last cell. Prove that each accepted ID contributes once. Then test the running floating-point implementation against that specification near every boundary.

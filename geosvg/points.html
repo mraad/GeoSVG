@@ -29,7 +29,7 @@ a{color:#70e2c5}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:
 <details hidden id="evidence"><summary>Check the peak and percentage</summary>
 <p id="claim"></p>
 <p>Lean checked the counts in this grid. The percentage rounds to one decimal place. A majority requires more than half of the mapped IDs before rounding.</p>
-<p>Columns A to D run west to east. Rows 1 to 4 run south to north. The proof starts at A1. It checks the numbers only.</p>
+<p>Columns A to D run west to east. Rows 1 to 4 run south to north. The proof starts at A1. <span id="scope">The proof checks the aggregate counts.</span></p>
 <a id="proof-file" download="GeoSVG.lean">Download the Lean proof</a>
 <pre id="proof-source"></pre></details>
 </main>
@@ -49,6 +49,10 @@ for(const [i,s] of shots.entries()){
 }
 el('source').textContent=source
 if(proof){
+  if(proof.spatial){
+    el('evidence').querySelector('summary').textContent='Check ID counting, grid assignment and share'
+    el('scope').textContent='Lean counted each exported ID once and checked all 16 cells. The download includes ID ranks and relative positions. Keep it private if the data are restricted.'
+  }
   el('evidence').hidden=false
   el('claim').textContent=proof.claim
   el('proof-source').textContent=proof.lean

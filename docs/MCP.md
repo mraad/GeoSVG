@@ -59,6 +59,8 @@ Set `GEOSVG_POINTS` to the [demonstration database](LEAN.md#run-the-pilot). The 
 3. Open the returned HTML file.
 4. Follow the [download procedure](LEAN.md#make-a-map-with-a-required-proof).
 
+For a [spatial proof](LEAN.md#check-the-spatial-assignment), send `{"prompt":"Which cell has the most records?","table":"sites","prove_spatial":true}` to `create_story`. Check for `"proof":"lean-spatial-peak-share"`. Use a local DuckDB file. The download includes ID ranks and relative positions for up to 64 valid rows. Use the aggregate option when these details must stay out of the proof.
+
 ## Request a live plan
 
 1. Start the [Qwen4 tunnel](LIVE.md#make-the-film) on the host that runs GeoSVG.

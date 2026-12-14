@@ -26,6 +26,7 @@ The number of reporting wells increased from three to eight. The total for the s
 | Check a fact against the map | [Data checks](docs/CHECKS.md) |
 | Count unique IDs in a new point database | [Fifth case](docs/POINTS.md) |
 | Discover a point table and narrate a map | [GeoCowork, live Qwen4 and visual checks](docs/LIVE.md) |
+| Prove the grid assignment and unique ID count | [Spatial proof and worked example](docs/LEAN.md#check-the-spatial-assignment) |
 | Check a peak, percentage and majority with Lean | [Downloadable proof example](docs/LEAN.md#make-a-map-with-a-required-proof) |
 | Check live reliability and suggest a story | [Warmed trials and new point tables](benchmark/RELIABILITY.md) |
 | Test Qwen4 planning and caption review | [Results and reproduction steps](benchmark/QWEN4.md) |

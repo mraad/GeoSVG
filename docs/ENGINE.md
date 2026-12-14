@@ -79,6 +79,7 @@ The HTML file contains the SVG, the player code, the display data and the MP3 sc
 | `--duration` | Integer from 32 to 48 | Sets the total time in seconds. The default is 40. |
 | `--table` | Exact table name | Selects a [discovered point table](LIVE.md). |
 | `--geocowork` | No value | Reads the local GeoCowork MCP service. |
+| `--prove-spatial` | No value | Checks [ID counting and cell assignment](LEAN.md#check-the-spatial-assignment) plus the peak and share. Use a local DuckDB file with up to 64 valid rows. The proof includes relative positions. |
 | `--prove` | No value | Requires a [Lean proof of the peak and share](LEAN.md#make-a-map-with-a-required-proof) for a point grid. |
 | `--live` | No value | Requests a new low-reasoning Qwen4 plan through the tunnel. |
 | `--high-reasoning` | No value | Selects high reasoning with `--live` for a complex relationship. |

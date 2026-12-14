@@ -33,7 +33,31 @@ theorem headline : Peak grid {CELLS.index(cell)} {count} {total} {str(bool(tied)
 """
 
 
-def prove(data, sql):
+def spatial_statement(samples, total):
+    from geosvg.points import offsets
+
+    xs, w = offsets(x for _, x, _ in samples)
+    ys, h = offsets(y for _, _, y in samples)
+    rows = [(tag, x, y) for (tag, _, _), x, y in zip(samples, xs, ys)]
+    if any(type(n) is not int or n < 0 for row in rows for n in row):
+        raise ValueError("Invalid spatial evidence.")
+    spec = Path(__file__).with_name("Spatial.lean").read_text()
+    return f"""
+{spec}
+def exported : List Site := {rows}
+set_option maxRecDepth 8192 in
+theorem assignment : Spatial exported {w} {h} grid {total} := by
+  unfold Spatial
+  decide +kernel
+
+#print axioms band_unique
+#print axioms one_per_id
+#print axioms conserved
+#print axioms assignment
+"""
+
+
+def prove(data, sql, samples=None):
     cells = {(x, y): n for x, y, n in data["cells"]}
     values = [cells.get((x, y), 0) for y in range(4) for x in range(4)]
     count = data["counts"][3]
@@ -61,6 +85,10 @@ theorem share : Share {count} {total} {tenths} {str(majority).lower()} := by
 
 #print axioms share
 """
+    names = ["headline", "share"]
+    if samples is not None:
+        source += spatial_statement(samples, total)
+        names.append("assignment")
     try:
         result = subprocess.run(
             ["lean", "--stdin"],
@@ -76,12 +104,13 @@ theorem share : Share {count} {total} {tenths} {str(majority).lower()} := by
     if (
         result.returncode
         or "sorryAx" in log
-        or not all(f"'{name}'" in log for name in ("headline", "share"))
+        or not all(f"'{name}'" in log for name in names)
     ):
         raise ValueError(
-            "Lean could not verify the peak and share. No map was written."
+            "Lean could not verify the requested claims. No map was written."
         )
     return {
+        "spatial": samples is not None,
         "title": title,
         "caption": caption,
         "verdict": verdict,

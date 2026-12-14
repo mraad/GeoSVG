@@ -30,9 +30,11 @@ async def create_story(
     narrate: bool = False,
     video: bool = False,
     prove: bool = False,
+    prove_spatial: bool = False,
 ) -> dict:
     """Create an offline map for Ohio, North Sea, Naperville, ERGIS or point coverage.
     Name one dataset. For local points ask about duplicate records or unique IDs.
+    Set prove_spatial to include relative positions and ID ranks for up to 64 valid local rows.
     Set prove for a point grid with a required Lean peak and share proof.
     Set live for Qwen4 low reasoning. Add high_reasoning for complex relationships.
     Inspect planner and errors for offline fallback.
@@ -56,6 +58,7 @@ async def create_story(
         narrate=narrate,
         video=video,
         prove=prove,
+        prove_spatial=prove_spatial,
     )
 
 

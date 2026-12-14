@@ -65,8 +65,10 @@
 - [ ] Link each proof to the source snapshot, SQL, grid rules and exported counts.
 - [x] Include a downloadable proof with query and point export hashes.
 - [x] Check that the rendered headline uses the same cell, count, total and tie status.
-- [ ] Compare proof time and maintenance cost with the existing Python checks.
-- [ ] Prove the counting rule for unique IDs and grid boundaries on a small exact coordinate model.
-- [ ] Compare that model with DuckDB and Python on boundary cases.
+- [x] Compare [proof time and maintenance requirements](docs/LEAN.md#results-and-cost) with the Python checks.
+- [x] Prove the counting rule for unique IDs and grid boundaries on a small exact coordinate model.
+- [x] Compare that model with DuckDB and Python on boundary cases.
 - [x] Add exact integer checks for percentages and majority claims.
+- [x] Check all 16 cells against the exported ranks and integer offsets.
+- [ ] Verify that the rank export preserves source ID equality and includes every eligible record.
 - [ ] Decide whether to require proofs for selected published claims.

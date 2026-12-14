@@ -4,6 +4,8 @@
 
 See the [optional Lean check](LEAN.md) to check the peak, percentage and majority against an exported grid.
 
+The [spatial proof](LEAN.md#check-the-spatial-assignment) checks all 16 cell counts from exported rows. Keep the source checks below. Lean cannot identify a record that was missing from the export.
+
 ## Check sequence
 
 1. Identify the unit of observation.

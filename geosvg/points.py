@@ -4,30 +4,44 @@ from collections import Counter
 
 from .discovery import choose, query
 
+SPATIAL_LIMIT = 64
+
+
+def offsets(values):
+    """Express an axis in exact integer units of the stored binary coordinates."""
+    ratios = [v.as_integer_ratio() for v in values]
+    scale = max(d for _, d in ratios)
+    ticks = [n * (scale // d) for n, d in ratios]
+    low = min(ticks)
+    return [t - low for t in ticks], max(ticks) - low
+
 
 def grid_counts(points):
-    west, south = (min(p[0] for p in points), min(p[1] for p in points))
-    width, height = (
-        max(p[0] for p in points) - west,
-        max(p[1] for p in points) - south,
+    xs, width = offsets(x for x, _, _ in points)
+    ys, height = offsets(y for _, y, _ in points)
+    if not width or not height:
+        return Counter()
+    return Counter(
+        (min(3, 4 * x // width), min(3, 4 * y // height)) for x, y in zip(xs, ys)
     )
-    if width and height:
-        cells = Counter(
-            (
-                min(3, int(4 * (x - west) / width)),
-                min(3, int(4 * (y - south) / height)),
-            )
-            for x, y, _ in points
-        )
-        return cells
-    return Counter()
 
 
-def analyze(database, table=None, *, prove=False):
+def analyze(database, table=None, *, prove=False, spatial=False):
+    if spatial and database == "geocowork":
+        raise ValueError("Use a local DuckDB file for a spatial proof.")
+    prove = prove or spatial
     match = choose(database, table)
     table, key = match["table"], match["key"]
     quoted = table.replace('"', '""')
     lon, lat = match["longitude"], match["latitude"]
+    source = "checked"
+    witness = ""
+    if spatial:
+        source = """(select *, dense_rank() over (order by case when ok then id end) as tag,
+                    count(*) filter(ok) over () as accepted from checked)"""
+        witness = (
+            f", list((tag,x,y)) filter(ok and accepted <= {SPATIAL_LIMIT}) as samples"
+        )
     sql = f"""with points as (
             select "{key}" as id, try_cast("{lon}" as double) as x,
                    try_cast("{lat}" as double) as y from main."{quoted}"
@@ -36,8 +50,8 @@ def analyze(database, table=None, *, prove=False):
                 and x between -180 and 180 and y between -90 and 90 as ok from points
         )
         select count(*) as n, count(*) filter(ok) as valid, min(x) filter(ok) as lon, min(y) filter(ok) as lat,
-               count(distinct (x,y)) filter(ok) as positions
-        from checked group by id order by id limit 100001"""
+               count(distinct (x,y)) filter(ok) as positions{witness}
+        from {source} group by id order by id limit 100001"""
     rows = query(database, sql)
     if len(rows) > 100000 or any(r[4] > 1 for r in rows):
         raise ValueError(
@@ -45,7 +59,11 @@ def analyze(database, table=None, *, prove=False):
         )
     total = sum(r[0] for r in rows)
     valid = sum(r[1] for r in rows)
-    points = [[x, y, n] for _, n, x, y, _ in rows if n]
+    if spatial and valid > SPATIAL_LIMIT:
+        raise ValueError(
+            f"Spatial proofs support at most {SPATIAL_LIMIT} valid rows. Use --prove for aggregate checks."
+        )
+    points = [[r[2], r[3], r[1]] for r in rows if r[1]]
     if not points:
         raise ValueError("No ID has a valid position.")
     facts = {
@@ -93,7 +111,10 @@ def analyze(database, table=None, *, prove=False):
             raise ValueError("A grid proof requires a span on both axes.")
         from proof.check import prove as prove_peak
 
-        evidence = prove_peak(data, sql)
+        samples = [p for row in rows for p in row[5] or []] if spatial else None
+        if samples is not None and len(samples) != valid:
+            raise ValueError("Incomplete spatial evidence.")
+        evidence = prove_peak(data, sql, samples)
         data["proof"] = evidence
         data["counts"][1] = len(points)
         data["shots"][1]["headline"] = "Mapped IDs"
