@@ -7,9 +7,18 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from geosvg.engine import FACTS, generate
+from geosvg.review import LABELS
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     browser = pw.chromium.launch()
+    fixture = browser.new_page()
+    fixture.set_content(
+        '<svg width="1280" height="720" fill="white"><defs><clipPath id="frame"><rect width="50" height="50"/></clipPath></defs><rect width="1280" height="720" fill="black"/><text y="30">Light</text><text y="60" fill="#222">Dark</text></svg>'
+    )
+    assert [issue[:2] for issue in fixture.evaluate(LABELS)["issues"]] == [
+        ["contrast", "Dark"]
+    ]
+    fixture.close()
     files = [Path(arg) for arg in sys.argv[1:]]
     for case in FACTS:
         path = Path(tmp) / f"{case}.html"

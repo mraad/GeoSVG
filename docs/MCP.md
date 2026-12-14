@@ -50,6 +50,14 @@ The example uses a client that accepts `mcpServers` JSON. Other clients can use 
 
 The duration is optional. The default is 40 seconds. The valid range is 32 to 48 seconds. Each call uses a unique file name. The client cannot supply an output path, a database path, executable code or SQL through the tool arguments.
 
+## Request a live plan
+
+1. Start the [Qwen4 tunnel](LIVE.md#make-the-film) on the host that runs GeoSVG.
+2. Send `{"prompt":"Naperville pipe risk","live":true}` to `create_story`.
+3. Check [the planner status](ENGINE.md#check-a-live-plan) before you use the output.
+
+Add `"high_reasoning":true` for a complex spatial relationship. This option requires `"live":true`. Leave `qwen4_low` off for a live request. The [pitch command](LIVE.md#ask-for-a-story-suggestion) is a separate CLI experiment.
+
 ## Use a saved Qwen4 plan
 
 Send `{"prompt":"Naperville","qwen4_low":true}` to `create_story`. The response identifies the planner as `saved-qwen4-low`. This option uses a [saved 40-second plan](ENGINE.md#use-a-saved-qwen4-plan). Omit the option to keep the standard planner.

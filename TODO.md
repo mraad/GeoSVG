@@ -28,6 +28,17 @@
 - [x] Validate all 16 measured plans against the same four cases.
 - [x] Compare timing, memory and failure patterns with the [original run](benchmark/README.md#repeat-with-a-warm-up).
 
+- [x] Request structured JSON for live Qwen4 plans.
+- [x] Retry one rejected plan with validator feedback.
+- [x] Report offline fallback separately from model success.
+- [x] Run [two warmed Qwen4 passes](benchmark/RELIABILITY.md) across five reference cases.
+- [x] Validate a plan on each of ten additional tables.
+- [x] Compare guided and open story suggestions against local counts.
+- [x] Separate verified peak headlines from unreviewed prose.
+- [x] Test the contrast checker against a clip path and two known text colors.
+- [ ] Repeat the study with different geographic regions and new layer types.
+- [ ] Ask viewers to rate the usefulness of the story suggestions.
+
 ## 2. Review the films with people
 
 - [x] Prepare an [independent scoring form](docs/REVIEW.md) for caption clarity and scene order.
@@ -40,7 +51,7 @@
 
 ## 3. Check permissions before releasing new location data
 
-- [x] Inventory all six sources in the [snapshot register](docs/SOURCES.md).
+- [x] Inventory the six original sources and two additional trial sources in the [snapshot register](docs/SOURCES.md).
 - [ ] Match the source versions to their original deliveries.
 - [ ] Obtain redistribution terms for each snapshot.
 - [ ] Record attribution and permitted output types for each source.

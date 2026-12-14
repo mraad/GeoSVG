@@ -13,6 +13,10 @@ The [build guide](../BUILD.md) identifies the four original databases. The [poin
 
 Check the [Natural Earth land polygons](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/) separately from the North Sea database. The coastline and the offshore records have different sources.
 
+## Additional planning trials
+
+The [reliability experiment](../benchmark/RELIABILITY.md) used ten tables from two additional databases. T01 and T02 contain fire observations. T03 through T10 contain service locations or related inventories. The experiment used each table for analysis only. The local manifest, coordinates, table names, count grids and free text remain outside the repository. The saved plans contain case codes, timings, fact IDs and music. Redistribution terms remain unverified for both additional sources.
+
 ## Record the evidence for each proposed release
 
 1. Identify the source provider.

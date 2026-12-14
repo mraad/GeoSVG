@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 from .checks import check
-from .plans import saved_low
+from .plans import request_plan, saved_low
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "ohio/v2"
@@ -142,6 +142,28 @@ def package(template, data, audio):
     )
 
 
+def live_plan(facts, question, duration, effort):
+    errors = []
+    for attempt in (1, 2):
+        try:
+            plan = request_plan(
+                facts, question, duration, effort, errors[-1] if errors else ""
+            )
+            validate(plan, facts, duration)
+        except ValueError as error:
+            errors.append(str(error))
+        except (OSError, RuntimeError) as error:
+            errors.append(f"Model request failed ({type(error).__name__}).")
+            break
+        else:
+            return plan, {
+                "planner": f"live-qwen4-{effort}",
+                "attempts": attempt,
+                "errors": errors,
+            }
+    return None, {"planner": "offline-fallback", "attempts": attempt, "errors": errors}
+
+
 def generate(
     prompt,
     output,
@@ -154,10 +176,13 @@ def generate(
     qwen4_low=False,
     table=None,
     live=False,
+    high_reasoning=False,
     narrate=False,
 ):
     if type(duration) is not int or not 32 <= duration <= 48:
         raise ValueError("Use 32 to 48 seconds.")
+    if high_reasoning and not live:
+        raise ValueError("High reasoning requires live planning.")
     if table and case not in (None, "points"):
         raise ValueError("Select a table only for points.")
     case, focus = select(prompt, "points" if table else case)
@@ -179,24 +204,14 @@ def generate(
         check(case, data, facts)
         if database:
             verify_database(case, database, data)
+    metadata = {}
     if live:
-        from benchmark.prompt import complete, planning_prompt
-
-        from .plans import decode
-
         if qwen4_low or plan is not None:
             raise ValueError("Select one planner.")
-        content = planning_prompt(dict(facts, question=prompt), duration)
-        choice = complete(content, "low")["choices"][0]
-        plan = decode(
-            {
-                "draft": choice["message"]["content"] or "",
-                "finish": choice["finish_reason"],
-            },
-            unwrap=True,
-        )
+        effort = "high" if high_reasoning else "low"
+        plan, metadata = live_plan(facts, prompt, duration, effort)
         if plan is None:
-            raise ValueError("Empty live plan.")
+            plan = direct(facts, data["shots"], focus, duration)
     elif qwen4_low:
         if plan is not None or duration != 40:
             raise ValueError(
@@ -233,7 +248,7 @@ def generate(
         "case": case,
         "file": str(output.resolve()),
         **({"planner": "saved-qwen4-low"} if qwen4_low else {}),
-        **({"planner": "live-qwen4-low"} if live else {}),
+        **metadata,
         "source": facts["source"],
         "shots": data["shots"],
     }

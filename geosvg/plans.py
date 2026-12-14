@@ -43,3 +43,39 @@ def saved_low(case, facts):
     ):
         raise ValueError("Expected a complete Qwen4 BF16 low-reasoning plan.")
     return decode(row, unwrap=True)
+
+
+def request_plan(facts, question, duration, effort, correction=""):
+    from benchmark.prompt import complete, planning_prompt
+
+    schema = {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["fact", "seconds", "chord"],
+            "properties": {
+                "fact": {"type": "string", "enum": sorted(facts["claims"])},
+                "seconds": {"type": "integer", "minimum": 8, "maximum": 12},
+                "chord": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {"type": "integer", "minimum": 36, "maximum": 72},
+                },
+            },
+        },
+    }
+    content = planning_prompt(dict(facts, question=question), duration)
+    if correction:
+        content += (
+            "\nThe previous plan failed this check. "
+            + correction
+            + " Return a new plan."
+        )
+    choice = complete(content, effort, schema=schema)["choices"][0]
+    return decode(
+        {"draft": choice["message"]["content"] or "", "finish": choice["finish_reason"]}
+    )

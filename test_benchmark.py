@@ -63,3 +63,31 @@ class TestBenchmark(unittest.TestCase):
         validate(saved_low("points", points), points, 40)
         with self.assertRaises(ValueError):
             saved_low("points", {**points, "source": "different"})
+
+    def test_structured_trials(self):
+        cases = {**FACTS, "usda": USDA}
+        baseline = read_rows("repeat/q4-warmed")
+        self.assertEqual(
+            [(r["case"], r["trial"]) for r in baseline],
+            [(name, t) for t in (1, 2) for name in cases],
+        )
+        held = read_rows("repeat/q4-tables")
+        self.assertEqual([r["case"] for r in held], [f"T{i:02}" for i in range(1, 11)])
+        for row in baseline + held:
+            case = row["case"]
+            if case in cases:
+                facts = cases[case]
+            elif case in ("T01", "T02", "T03"):
+                facts = {
+                    "claims": dict.fromkeys(("records", "valid", "occupied", "peak"))
+                }
+            else:
+                facts = USDA
+            self.assertIn(row["attempts"], (1, 2))
+            if row["planner"] == "offline-fallback":
+                self.assertIsNone(row["plan"])
+                self.assertTrue(row["errors"])
+            else:
+                self.assertEqual(row["planner"], "live-qwen4-low")
+                self.assertEqual(len(row["errors"]), row["attempts"] - 1)
+                validate(row["plan"], facts, 40)

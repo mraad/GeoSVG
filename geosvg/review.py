@@ -17,8 +17,8 @@ LABELS = """() => {
       .map(v => v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
     return .2126*c[0]+.7152*c[1]+.0722*c[2]
   }
-  const background = getComputedStyle(svg.querySelector('rect') || document.body)
-  const bg = luminance(background.fill.startsWith('rgb')?background.fill:background.backgroundColor)
+  const background = svg.querySelector(':scope > rect[width="1280"][height="720"]')
+  const bg = luminance(background ? getComputedStyle(background).fill : getComputedStyle(document.body).backgroundColor)
   for(const node of svg.querySelectorAll('text')){
     const r=node.getBoundingClientRect(), name=node.textContent.trim(), style=getComputedStyle(node)
     if(!name || !r.width || !r.height || !node.checkVisibility({opacityProperty:true,visibilityProperty:true})) continue

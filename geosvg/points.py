@@ -5,6 +5,24 @@ from collections import Counter
 from .discovery import choose, query
 
 
+def grid_counts(points):
+    west, south = (min(p[0] for p in points), min(p[1] for p in points))
+    width, height = (
+        max(p[0] for p in points) - west,
+        max(p[1] for p in points) - south,
+    )
+    if width and height:
+        cells = Counter(
+            (
+                min(3, int(4 * (x - west) / width)),
+                min(3, int(4 * (y - south) / height)),
+            )
+            for x, y, _ in points
+        )
+        return cells
+    return Counter()
+
+
 def analyze(database, table=None):
     match = choose(database, table)
     table, key = match["table"], match["key"]
@@ -45,22 +63,11 @@ def analyze(database, table=None):
     counts = [total, valid, valid - len(points), len(points)]
     grid = {}
     if key in ("objectid", "id") and valid == len(points):
-        west, south = (min(p[0] for p in points), min(p[1] for p in points))
-        width, height = (
-            max(p[0] for p in points) - west,
-            max(p[1] for p in points) - south,
-        )
-        if width and height:
-            cells = Counter(
-                (
-                    min(3, int(4 * (x - west) / width)),
-                    min(3, int(4 * (y - south) / height)),
-                )
-                for x, y, _ in points
-            )
+        cells = grid_counts(points)
+        if cells:
             peak = max(cells.values())
             grid = {
-                "cells": [[*cell,n] for cell,n in cells.items()],
+                "cells": [[*cell, n] for cell, n in cells.items()],
                 "table": table,
             }
             counts = [total, valid, len(cells), peak]

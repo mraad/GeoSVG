@@ -79,7 +79,8 @@ The HTML file contains the SVG, the player code, the display data and the MP3 sc
 | `--duration` | Integer from 32 to 48 | Sets the total time in seconds. The default is 40. |
 | `--table` | Exact table name | Selects a [discovered point table](LIVE.md). |
 | `--geocowork` | No value | Reads the local GeoCowork MCP service. |
-| `--live` | No value | Requests a new Qwen4 plan through the tunnel. |
+| `--live` | No value | Requests a new low-reasoning Qwen4 plan through the tunnel. |
+| `--high-reasoning` | No value | Selects high reasoning with `--live` for a complex relationship. |
 | `--narrate` | No value | Adds speech on macOS and subtitles to video. |
 | `--database` | Local DuckDB path | Checks a published case against its source or supplies a new point table. |
 | `--qwen4-low` | No value | Replays a saved 40-second Qwen4 plan. |
@@ -87,6 +88,32 @@ The HTML file contains the SVG, the player code, the display data and the MP3 sc
 | `--video` | No value | Creates an MP4 beside the HTML file. |
 
 The standard planner starts each shot at eight seconds. It assigns the remaining seconds one at a time. A selected topic has a two-second advantage. Each shot stops at 12 seconds. All shots have the same duration at the two limits.
+
+## Check a live plan
+
+1. Start the [remote server and tunnel](LIVE.md#make-the-film).
+2. Request a plan for a complex relationship.
+
+   ```sh
+   .venv/bin/python -m geosvg generate --live --high-reasoning \
+     --prompt "Naperville pipe risk and survey dates" --output output/survey.html
+   ```
+
+3. Read the `planner` value in the response.
+4. Check the `attempts` value.
+5. Read each entry in `errors`.
+
+| Planner | Meaning |
+| --- | --- |
+| `live-qwen4-low` | Qwen4 returned a valid plan with the standard live setting. |
+| `live-qwen4-high` | Qwen4 returned a valid plan with high reasoning. |
+| `offline-fallback` | The local planner assigned the time and music after a live failure. |
+
+The [request schema](../geosvg/plans.py) requires a JSON array of four items. Each item has a known fact ID, an integer duration and four integer notes. The schema lists the available IDs in alphabetical order. It does not supply their correct sequence. The local validator checks the layer order, duration total, note range and strict note order. It rejects extra fields. Live mode rejects Markdown fences. The saved plan reader still accepts one complete JSON fence for the original benchmark.
+
+The second request includes the failed check. The model must generate a complete replacement. A connection error or an HTTP failure selects the offline planner immediately. Two invalid responses also select it. The engine validates the offline plan before rendering. Invalid source data, an explicit invalid plan and a failed render still stop the command. The engine does not silently replace user plans.
+
+See the [measured results](../benchmark/RELIABILITY.md) for the difference between first attempts, retries and fallback.
 
 ## Use a saved Qwen4 plan
 
