@@ -2,6 +2,8 @@
 
 [Engine](ENGINE.md) · [Source build](../BUILD.md) · [Model comparison](../benchmark/README.md)
 
+See the [optional Lean pilot](LEAN.md) to check a peak claim against an exported grid.
+
 ## Check sequence
 
 1. Identify the unit of observation.
