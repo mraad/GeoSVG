@@ -25,6 +25,7 @@ The number of reporting wells increased from three to eight. The total for the s
 | Rebuild the original films from source data | [Source build](BUILD.md) |
 | Check a fact against the map | [Data checks](docs/CHECKS.md) |
 | Count unique IDs in a new point database | [Fifth case](docs/POINTS.md) |
+| Test Qwen4 planning and caption review | [Results and reproduction steps](benchmark/QWEN4.md) |
 | Compare the two Qwen3 models | [Experiment and raw results](benchmark/README.md) |
 | Create a map from a local GIS agent | [Model Context Protocol](docs/MCP.md) |
 

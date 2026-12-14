@@ -2,6 +2,8 @@
 
 [Engine](../docs/ENGINE.md) · [Input facts](../geosvg/facts.json) · [4B drafts](4b.jsonl) · [30B drafts](30b.jsonl)
 
+See the [Qwen4 comparison](QWEN4.md) for the same four cases, the USDA test and the visual review.
+
 ## Result
 
 Qwen3-4B-Instruct-2507 passed two of four cases. Qwen3-Coder-30B-A3B-Instruct passed three. Both models failed the Naperville case. The larger model used more GPU memory and took more time for each prompt.
@@ -72,7 +74,7 @@ The comparison covers four prompts. Model size, architecture and instruction tra
 Use a remote GPU work volume. Keep the environment, caches and temporary files on that volume. The runner reads the exact snapshot directories under `HF_HOME/hub`. It cannot download missing weights. The [source](run.py) lists both revision IDs.
 
 1. Create a new run directory on the GPU volume.
-2. Copy `benchmark/run.py` to that directory.
+2. Copy `benchmark/run.py` and `benchmark/prompt.py` to that directory.
 3. Copy `geosvg/facts.json` to that directory.
 4. Open the run directory.
 5. Activate a Python 3.12 environment with the tested GPU packages.

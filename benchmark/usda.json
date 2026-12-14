@@ -1,0 +1,11 @@
+{
+  "question": "Compare duplicate records and unique IDs.",
+  "source": "Recreation_Area_Activities grouped by recareaid",
+  "layers": ["Input rows", "Position check", "Repeated IDs", "Unique IDs"],
+  "claims": {
+    "records": "Input rows = 20,001.",
+    "valid": "Excluded rows = 1. Valid rows = 20,000.",
+    "repeat": "Additional rows for valid IDs = 14,399.",
+    "unique": "IDs with a valid position = 5,601."
+  }
+}

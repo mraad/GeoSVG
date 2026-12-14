@@ -58,7 +58,7 @@ Survey 0012 has seven logger readings on 17 June 2025. One logger reported a lea
 | Check | Result |
 | --- | --- |
 | High and Extreme segments | 397 + 438 = 835 |
-| Segments within 100 m | Five Low, three Medium and one Negligible |
+| Segments within 100 m | Five Low, three Negligible and one Medium |
 | Nearest Extreme segment | Approximately 131 m |
 | Reports within 250 m | Five reports from July 2026 |
 | Nearest dated report before the survey | Approximately 309 m |
