@@ -11,8 +11,9 @@ details{padding:0 20px 20px}li{margin:.4em}
 <main>
 <svg viewBox="0 0 1280 720" role="img" aria-label="Longitude and latitude plot. The last chapter shows one point per valid ID. See the count table below.">
 <rect width="1280" height="720" fill="#09222c"/>
-<g font-size="18" letter-spacing="3" fill="#99c5cb"><text x="46" y="55">GEOSVG   /   POSITION CHECK</text><text x="1230" y="55" text-anchor="end" id="chapter"/></g>
-<g id="grid" font-size="15" fill="#afcbd0"/>
+<g font-size="18" letter-spacing="3" fill="#99c5cb"><text x="46" y="55">GEOSVG   /   POSITION CHECK</text><text x="640" y="55" text-anchor="middle" id="dataset"/><text x="1230" y="55" text-anchor="end" id="chapter"/></g>
+<g id="grid" font-size="13" fill="#afcbd0"/>
+<g id="peak" fill="#ffd38e" opacity=".22"/>
 <g id="marks" fill="#70e2c5" opacity=".8"/>
 <text x="780" y="200" id="headline" font-size="42"/>
 <text x="780" y="315" id="value" fill="#70e2c5" font-size="86" font-weight="bold"/>
@@ -26,7 +27,7 @@ details{padding:0 20px 20px}li{margin:.4em}
 <details><summary>Inspect the counts</summary><p id="source"></p><ol></ol></details>
 </main>
 <script>
-const {points,counts,shots,source}={{data}}
+const {points,counts,shots,source,cells,table}={{data}}
 const el=id=>document.getElementById(id), player=document.querySelector('audio')
 const starts=[0], buttons=[]
 for(const [i,s] of shots.entries()){
@@ -40,15 +41,20 @@ for(const [i,s] of shots.entries()){
   document.querySelector('ol').append(li)
 }
 el('source').textContent=source
+el('dataset').textContent=(table||'').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2').slice(0,25)
 function extent(k){
   const a=points.map(p=>p[k]),lo=Math.min(...a),hi=Math.max(...a)
-  return [(hi+lo)/2,Math.max(hi-lo,.01)]
+  return [(hi+lo)/2,cells?hi-lo:Math.max(hi-lo,.01)]
 }
 const [lon,w]=extent(0),[lat,h]=extent(1),scale=Math.min(610/w,465/h)
 const X=x=>395+(x-lon)*scale,Y=y=>358-(y-lat)*scale
+if(cells){
+  const highlights=cells.map(([a,b,n])=>`<rect x="${X(lon-w/2+a*w/4)}" y="${Y(lat-h/2+(b+1)*h/4)}" width="${w*scale/4}" height="${h*scale/4}" stroke="#ffd38e" data-count="${n}"/>`).join('')
+  el('peak').innerHTML=highlights
+}
 for(let i=0;i<=4;i++){
   const x=lon+(i/4-.5)*w,y=lat+(i/4-.5)*h
-  el('grid').innerHTML+=`<path stroke="#28505a" d="M${X(x)} 110V606 M80 ${Y(y)}H710"/><text x="${X(x)}" y="630" text-anchor="middle">${x.toFixed(2)}</text><text x="74" y="${Y(y)+5}" text-anchor="end">${y.toFixed(2)}</text>`
+  el('grid').innerHTML+=`<path stroke="#28505a" d="M${X(x)} 110V606 M80 ${Y(y)}H710"/><text x="${X(x)}" y="630" text-anchor="middle">${x.toFixed(cells?4:2)}</text><text x="85" y="${Y(y)+5}" text-anchor="end">${y.toFixed(cells?4:2)}</text>`
 }
 let current=-1,frame
 function draw(t){
@@ -60,10 +66,12 @@ function draw(t){
     el('headline').textContent=shots[i].headline
     el('caption').textContent=shots[i].caption
     el('value').textContent=counts[i].toLocaleString('en-US')
-    el('legend').textContent=['Larger circles show more rows per ID.','Each dot shows one retained ID.','Amber marks IDs with repeated rows.','Each dot shows one retained ID.'][i]
-    el('marks').innerHTML=points.filter(p=>i!==2||p[2]>1).map(([x,y,n])=>
+    el('peak').style.display=i>=2?'':'none'
+    for(const r of el('peak').children)r.style.display=i===2||+r.dataset.count===counts[3]?'':'none'
+    el('legend').textContent=cells?['Each dot represents a mapped record.','The grid divides the plot into 16 cells.','Shading marks cells that contain points.','Shading marks the highest count.'][i]:['Larger circles show more rows per ID.','Each dot shows one retained ID.','Amber marks IDs with repeated rows.','Each dot shows one retained ID.'][i]
+    el('marks').innerHTML=points.filter(p=>cells||i!==2||p[2]>1).map(([x,y,n])=>
       `<circle cx="${X(x)}" cy="${Y(y)}" r="${i?2.3:Math.min(9,2*Math.sqrt(n))}"/>`).join('')
-    el('marks').setAttribute('fill',i===2?'#ffd38e':'#70e2c5')
+    el('marks').setAttribute('fill',!cells&&i===2?'#ffd38e':'#70e2c5')
   }
   el('progress').setAttribute('width',1280*t/starts[4])
   el('marks').style.opacity=.25+.6*Math.min(1,(t-starts[i])*1.5)

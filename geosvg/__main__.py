@@ -5,13 +5,20 @@ from pathlib import Path
 from .engine import TOPICS, generate
 
 parser = argparse.ArgumentParser(description="Build one offline GeoSVG map.")
-parser.add_argument("command", choices=["generate"])
-parser.add_argument("--prompt", required=True)
-parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("command", choices=["generate", "discover"])
+parser.add_argument("--prompt")
+parser.add_argument("--output", type=Path)
 parser.add_argument("--case", choices=TOPICS)
-parser.add_argument("--database", type=Path)
+sources = parser.add_mutually_exclusive_group()
+sources.add_argument("--database", type=Path)
+sources.add_argument(
+    "--geocowork", action="store_const", const="geocowork", dest="database"
+)
+parser.add_argument("--table")
+parser.add_argument("--narrate", action="store_true")
 parser.add_argument("--duration", type=int, default=40)
 plans = parser.add_mutually_exclusive_group()
+plans.add_argument("--live", action="store_true")
 plans.add_argument("--plan", type=Path)
 plans.add_argument(
     "--qwen4-low",
@@ -21,6 +28,13 @@ plans.add_argument(
 parser.add_argument("--video", action="store_true")
 args = parser.parse_args()
 try:
+    if args.command == "discover":
+        from .discovery import discover
+
+        print(json.dumps(discover(args.database), indent=2))
+        parser.exit()
+    if not args.prompt or not args.output:
+        parser.error("Supply --prompt and --output.")
     plan = json.loads(args.plan.read_text()) if args.plan else None
     print(
         json.dumps(
@@ -33,6 +47,9 @@ try:
                 plan,
                 args.video,
                 qwen4_low=args.qwen4_low,
+                live=args.live,
+                narrate=args.narrate,
+                table=args.table,
             ),
             indent=2,
         )

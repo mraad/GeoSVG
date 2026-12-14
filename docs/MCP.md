@@ -4,9 +4,9 @@
 
 ## Interface
 
-The server exposes one Model Context Protocol (MCP) tool over standard input and output. The tool name is `create_story`. The client starts the Python process. The server writes a local HTML file. It returns a file path, the case name, the source description and the four shots.
+The server exposes two Model Context Protocol (MCP) tools over standard input and output. Use `discover_stories` to list point tables. Use `create_story` to make a map. The client starts the Python process. The server writes a local HTML file. It returns a file path, the case name, the source description and the four shots.
 
-Use this process beside an existing geospatial MCP server. The GIS server can answer a source question. GeoSVG can show a supported map. The two servers do not exchange credentials or copy query results automatically.
+Use this process beside an existing geospatial MCP server. The GIS server can answer a source question. GeoSVG can show a supported map. Set `GEOSVG_POINTS=geocowork` to read grouped points through [GeoCowork](LIVE.md#use-geocowork). Set `GEOSVG_COWORK_PORT` to the local server port. Pass a table name in `table`. The optional flags `live`, `narrate` and `video` default to false. The movie uses the HTML file name with the extension `.mp4`.
 
 ## Configure the client
 

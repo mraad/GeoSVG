@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 from imageio_ffmpeg import get_ffmpeg_exe
 
-shots = json.loads(Path("direction.json").read_text())["shots"]
+direction = json.loads(Path("direction.json").read_text())
+shots = direction["shots"]
 rate = 48000
 length = sum(s["seconds"] for s in shots)
 mix = np.zeros((length * rate, 2))
@@ -50,6 +51,25 @@ for delay,level in [(.31,.17),(.49,.11),(.71,.07)]:
     mix[k:] += level*mix[:-k,::-1]
 mix[-rate*3:] *= np.linspace(1,0,rate*3)[:,None]**1.5
 mix *= .80/np.max(np.abs(mix))
+if direction.get("narrate"):
+    mix *= .22
+    start = 0
+    subtitles = []
+    for i, shot in enumerate(shots, 1):
+        text = shot["caption"]
+        subprocess.run(["say", "-v", "Samantha", "-r", "165", "-o", f"{i}.aiff"], input=text.encode(), check=True)
+        pcm = subprocess.check_output([get_ffmpeg_exe(), "-loglevel", "error", "-i", f"{i}.aiff",
+                                       "-ar", str(rate), "-ac", "1", "-f", "f32le", "-"])
+        speech = np.frombuffer(pcm, "<f4")
+        peak = np.max(np.abs(speech), initial=0)
+        if not peak or len(speech) > (shot["seconds"]-1)*rate:
+            raise ValueError(f"Check the voice or increase the duration of shot {i}.")
+        offset = start*rate + rate//2
+        mix[offset:offset+len(speech)] += speech[:,None]*(.72/peak)
+        end = start + shot["seconds"]
+        subtitles.append(f"{i}\n00:00:{start:02},500 --> 00:00:{end:02},000\n{text}\n\n")
+        start = end
+    Path("story.srt").write_text("".join(subtitles))
 assert np.isfinite(mix).all() and np.max(np.abs(mix[-1]))==0
 subprocess.run([get_ffmpeg_exe(),"-loglevel","error","-y","-f","f32le","-ar",str(rate),
                 "-ac","2","-i","-","-b:a","192k","score.m4a","-b:a","192k","score.mp3"], input=mix.astype("<f4").tobytes(),check=True)

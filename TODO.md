@@ -18,6 +18,6 @@
 ## Open items
 
 - [ ] Obtain redistribution terms for each source snapshot before releasing source records or new location data.
-- [ ] Test an additional point table without changing the column rules.
+- [x] Test a [sixth database](docs/LIVE.md) through GeoCowork with expanded column rules.
 - [ ] Repeat the model comparison with a warm-up run and multiple trials.
 - [ ] Ask independent reviewers to score caption clarity and scene order.
