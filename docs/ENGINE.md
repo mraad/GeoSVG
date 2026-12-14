@@ -78,10 +78,28 @@ The HTML file contains the SVG, the player code, the display data and the MP3 sc
 | `--case` | A case from the table | Resolves an ambiguous topic. The prompt must agree with the case. |
 | `--duration` | Integer from 32 to 48 | Sets the total time in seconds. The default is 40. |
 | `--database` | Local DuckDB path | Checks a published case against its source or supplies a new point table. |
+| `--qwen4-low` | No value | Replays a saved 40-second Qwen4 plan. |
 | `--plan` | JSON file | Specifies the exact order, duration and chord for each shot. |
 | `--video` | No value | Creates an MP4 beside the HTML file. |
 
 The standard planner starts each shot at eight seconds. It assigns the remaining seconds one at a time. A selected topic has a two-second advantage. Each shot stops at 12 seconds. All shots have the same duration at the two limits.
+
+## Use a saved Qwen4 plan
+
+1. Generate the Naperville map.
+
+   ```sh
+   .venv/bin/python -m geosvg generate --prompt Naperville --qwen4-low --output output/naperville-low.html
+   ```
+
+2. Check for `"planner": "saved-qwen4-low"` in the response.
+3. Open `output/naperville-low.html`.
+4. Select **Pipe risk**.
+5. Check that the caption gives nine segments within 100 m.
+
+The option replays a [saved BF16 draft](../benchmark/q4-low.jsonl). It needs no model server. The prompt selects the case. The saved plan fixes the timing and chords. Use 40 seconds. Omit `--plan`. The four published maps use the existing display data. The point case requires a database that matches the [USDA source description and counts](../benchmark/usda.json).
+
+The reader accepts plain JSON or one complete JSON code block. The engine checks every fact ID, duration and chord. A failed check stops the build. Review the result against the [data checks](CHECKS.md). The [visual test](../benchmark/QWEN4.md#visual-findings) missed a radius error.
 
 ## Supply a plan
 

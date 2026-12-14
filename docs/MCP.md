@@ -50,6 +50,10 @@ The example uses a client that accepts `mcpServers` JSON. Other clients can use 
 
 The duration is optional. The default is 40 seconds. The valid range is 32 to 48 seconds. Each call uses a unique file name. The client cannot supply an output path, a database path, executable code or SQL through the tool arguments.
 
+## Use a saved Qwen4 plan
+
+Send `{"prompt":"Naperville","qwen4_low":true}` to `create_story`. The response identifies the planner as `saved-qwen4-low`. This option uses a [saved 40-second plan](ENGINE.md#use-a-saved-qwen4-plan). Omit the option to keep the standard planner.
+
 ## Enable one local point database
 
 1. Check the [input columns](POINTS.md#input-contract).

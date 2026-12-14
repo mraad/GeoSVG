@@ -113,11 +113,18 @@ class TestMaps(unittest.TestCase):
                 story = json.loads(result.content[0].text)
                 self.assertEqual(story["case"], "ergis")
                 self.assertTrue(Path(story["file"]).is_file())
+                saved = await session.call_tool(
+                    "create_story", {"prompt": "Naperville", "qwen4_low": True}
+                )
+                self.assertFalse(saved.isError)
+                self.assertEqual(
+                    json.loads(saved.content[0].text)["planner"], "saved-qwen4-low"
+                )
                 bad = await session.call_tool(
                     "create_story", {"prompt": "ERGIS", "duration": 500}
                 )
                 self.assertTrue(bad.isError)
-                self.assertEqual(len(list(Path(tmp).iterdir())), 1)
+                self.assertEqual(len(list(Path(tmp).iterdir())), 2)
 
         with tempfile.TemporaryDirectory() as tmp:
             asyncio.run(client(tmp))

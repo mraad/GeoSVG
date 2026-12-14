@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from .checks import check
+from .plans import saved_low
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "ohio/v2"
@@ -142,7 +143,15 @@ def package(template, data, audio):
 
 
 def generate(
-    prompt, output, duration=40, case=None, database=None, plan=None, video=False
+    prompt,
+    output,
+    duration=40,
+    case=None,
+    database=None,
+    plan=None,
+    video=False,
+    *,
+    qwen4_low=False,
 ):
     if type(duration) is not int or not 32 <= duration <= 48:
         raise ValueError("Use 32 to 48 seconds.")
@@ -165,7 +174,13 @@ def generate(
         check(case, data, facts)
         if database:
             verify_database(case, database, data)
-    if plan is None:
+    if qwen4_low:
+        if plan is not None or duration != 40:
+            raise ValueError(
+                "Use the saved Qwen4 plan alone with a duration of 40 seconds."
+            )
+        plan = saved_low(case, facts)
+    elif plan is None:
         plan = direct(facts, data["shots"], focus, duration)
     validate(plan, facts, duration)
     for shot, item, layer in zip(data["shots"], plan, facts["layers"]):
@@ -192,6 +207,7 @@ def generate(
     return {
         "case": case,
         "file": str(output.resolve()),
+        **({"planner": "saved-qwen4-low"} if qwen4_low else {}),
         "source": facts["source"],
         "shots": data["shots"],
     }
